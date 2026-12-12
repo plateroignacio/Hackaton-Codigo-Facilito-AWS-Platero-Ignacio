@@ -1,0 +1,16 @@
+[project]
+name = "nuvarkis-backend"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9,<10",
+    "jsonschema[format]>=4.25,<5",
+    "openapi-spec-validator>=0.7,<1",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

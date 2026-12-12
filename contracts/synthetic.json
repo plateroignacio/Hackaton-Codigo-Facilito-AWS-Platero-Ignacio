@@ -1,0 +1,265 @@
+{
+  "base": {
+    "schemaVersion": 1,
+    "scanId": "synthetic",
+    "createdAt": "2026-12-12T12:00:00Z",
+    "scope": {
+      "region": "us-east-2",
+      "exclusions": []
+    },
+    "rulesVersion": "1",
+    "scoreVersion": "1",
+    "status": "COMPLETE",
+    "score": 100,
+    "coverage": 100,
+    "provisional": false,
+    "controls": [
+      {
+        "ruleId": "NUV-001",
+        "status": "PASS",
+        "reasonCode": "CHECKED",
+        "evidenceSummary": "Evidencia sintética",
+        "findings": []
+      },
+      {
+        "ruleId": "NUV-002",
+        "status": "PASS",
+        "reasonCode": "CHECKED",
+        "evidenceSummary": "Evidencia sintética",
+        "findings": []
+      },
+      {
+        "ruleId": "NUV-003",
+        "status": "PASS",
+        "reasonCode": "CHECKED",
+        "evidenceSummary": "Evidencia sintética",
+        "findings": []
+      },
+      {
+        "ruleId": "NUV-004",
+        "status": "PASS",
+        "reasonCode": "CHECKED",
+        "evidenceSummary": "Evidencia sintética",
+        "findings": []
+      },
+      {
+        "ruleId": "NUV-005",
+        "status": "PASS",
+        "reasonCode": "CHECKED",
+        "evidenceSummary": "Evidencia sintética",
+        "findings": []
+      },
+      {
+        "ruleId": "NUV-006",
+        "status": "PASS",
+        "reasonCode": "CHECKED",
+        "evidenceSummary": "Evidencia sintética",
+        "findings": []
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "complete",
+      "valid": true,
+      "changes": {},
+      "control": {},
+      "remove": []
+    },
+    {
+      "name": "denied",
+      "valid": true,
+      "changes": {
+        "status": "PARTIAL",
+        "provisional": true,
+        "score": 80,
+        "coverage": 80
+      },
+      "control": {
+        "status": "UNKNOWN",
+        "reasonCode": "DENIED"
+      },
+      "remove": []
+    },
+    {
+      "name": "failed",
+      "valid": true,
+      "changes": {
+        "status": "FAILED",
+        "score": null,
+        "coverage": 0,
+        "provisional": true,
+        "controls": [
+          {
+            "ruleId": "NUV-001",
+            "status": "ERROR",
+            "reasonCode": "TIMEOUT",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-002",
+            "status": "ERROR",
+            "reasonCode": "TIMEOUT",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-003",
+            "status": "ERROR",
+            "reasonCode": "TIMEOUT",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-004",
+            "status": "ERROR",
+            "reasonCode": "TIMEOUT",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-005",
+            "status": "ERROR",
+            "reasonCode": "TIMEOUT",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-006",
+            "status": "ERROR",
+            "reasonCode": "TIMEOUT",
+            "findings": []
+          }
+        ]
+      },
+      "control": {},
+      "remove": []
+    },
+    {
+      "name": "not applicable",
+      "valid": true,
+      "changes": {
+        "status": "COMPLETE",
+        "score": null,
+        "coverage": null,
+        "provisional": false,
+        "controls": [
+          {
+            "ruleId": "NUV-001",
+            "status": "NOT_APPLICABLE",
+            "reasonCode": "NO_RESOURCES",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-002",
+            "status": "NOT_APPLICABLE",
+            "reasonCode": "NO_RESOURCES",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-003",
+            "status": "NOT_APPLICABLE",
+            "reasonCode": "NO_RESOURCES",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-004",
+            "status": "NOT_APPLICABLE",
+            "reasonCode": "NO_RESOURCES",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-005",
+            "status": "NOT_APPLICABLE",
+            "reasonCode": "NO_RESOURCES",
+            "findings": []
+          },
+          {
+            "ruleId": "NUV-006",
+            "status": "NOT_APPLICABLE",
+            "reasonCode": "NO_RESOURCES",
+            "findings": []
+          }
+        ]
+      },
+      "control": {},
+      "remove": []
+    },
+    {
+      "name": "missing version",
+      "valid": false,
+      "changes": {},
+      "control": {},
+      "remove": [
+        "schemaVersion"
+      ]
+    },
+    {
+      "name": "unsupported version",
+      "valid": false,
+      "changes": {
+        "schemaVersion": 2
+      },
+      "control": {},
+      "remove": []
+    },
+    {
+      "name": "duplicate",
+      "valid": false,
+      "changes": {},
+      "control": {
+        "ruleId": "NUV-002"
+      },
+      "remove": []
+    },
+    {
+      "name": "missing evidence",
+      "valid": false,
+      "changes": {},
+      "control": {},
+      "remove": [
+        "controls.0.evidenceSummary"
+      ]
+    },
+    {
+      "name": "false complete",
+      "valid": false,
+      "changes": {},
+      "control": {
+        "status": "UNKNOWN"
+      },
+      "remove": []
+    },
+    {
+      "name": "private field",
+      "valid": false,
+      "changes": {
+        "owner": "synthetic"
+      },
+      "control": {},
+      "remove": []
+    }
+  ],
+  "comparisons": [
+    {
+      "previous": "FAIL",
+      "current": "UNKNOWN",
+      "result": "UNVERIFIED"
+    },
+    {
+      "previous": "FAIL",
+      "current": "ERROR",
+      "result": "UNVERIFIED"
+    }
+  ],
+  "fallback": {
+    "before": {
+      "score": 80,
+      "coverage": 80
+    },
+    "after": {
+      "score": 80,
+      "coverage": 80
+    },
+    "analysis": {
+      "source": "LOCAL",
+      "explanation": "Ejemplo sintético"
+    }
+  }
+}
