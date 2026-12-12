@@ -1,6 +1,6 @@
 # NUVARKIS
 
-Base local de un CSPM para la hackathon AWS desde Cero. C-01 contiene contratos y pruebas sintéticas. C-02 incorpora el [motor de seis controles](docs/audit-engine.md), probado únicamente con respuestas simuladas. Todavía no hay aplicación desplegada, autenticación ni auditorías reales verificadas.
+Base local de un CSPM para la hackathon AWS desde Cero. C-01 contiene contratos y pruebas sintéticas. C-02 incorpora el [motor de seis controles](docs/audit-engine.md). C-03 integra la [API privada](docs/private-api.md) con eventos de autorización y servicios simulados. No hay despliegue ni auditorías reales verificadas.
 
 El MVP previsto cubre seis controles en una cuenta y una región principal, puntuación con cobertura, historial, recomendaciones manuales, explicación opcional con Bedrock y demo aislada. Se excluyen remediación automática, barrido multirregión, múltiples cuentas y ejecución programada.
 
