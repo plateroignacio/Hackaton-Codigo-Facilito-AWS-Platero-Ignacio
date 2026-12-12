@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>Interface foundations · Design system</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="tokens.css">
+<script defer src="brand.js"></script>
+<style>
+h1,h2,p,figure{margin:0}svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.85}
+.wrap{max-width:1220px;margin:auto;width:91%}
+header{border-bottom:1px solid var(--border)}
+header .wrap,.row,.identity,.tag,.sev,.btn,.hint,.group{display:flex;align-items:center;gap:var(--space-3)}
+header .wrap{min-height:80px;justify-content:space-between}
+.identity{gap:9px}.identity img{width:43px}.identity strong{font-size:1.28rem;letter-spacing:.13em}
+small,.meta,code{font:var(--label)/1.4 var(--mono);color:var(--muted)}
+.meta,.eyebrow{letter-spacing:.1em;text-transform:uppercase}
+header small{border-left:1px solid var(--border);padding-left:16px;margin-left:6px}
+.intro{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:34px 0 28px}
+.eyebrow,.no{color:var(--accent);font:600 var(--label) var(--mono)}
+h1{font-size:var(--title);letter-spacing:-.04em;line-height:1.15;margin:7px 0}
+p{color:var(--secondary);font-size:var(--small)}
+.demo{display:flex;align-items:center;gap:8px;color:var(--accent);background:color-mix(in srgb,var(--electric) 10%,transparent);border:1px solid #335284;font-size:var(--small);padding:8px 14px;border-radius:var(--radius-sm);white-space:nowrap}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-5)}
+section{min-width:0;padding:var(--space-6);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);box-shadow:var(--shadow)}
+h2{font-size:var(--section);font-weight:600;letter-spacing:-.02em;display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.no{letter-spacing:.04em}
+.swatches{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;font-size:var(--small);font-weight:600}
+.chip{height:54px;border-radius:var(--radius-sm);border:1px solid #ffffff21;margin-bottom:7px}
+code{display:block;margin-top:2px}
+.specimen{border-top:1px solid var(--border);margin-top:19px;padding-top:15px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px}
+.specimen strong{font-size:1.55rem;letter-spacing:-.035em;font-weight:600}
+.specimen small{text-align:right}
+label,.sub{font-size:var(--small);font-weight:600;color:var(--secondary)}
+.sub{display:block;margin:0 0 12px}
+select,.btn{border-radius:var(--radius-sm);padding:0 14px;font-size:var(--small);font-weight:600;transition:background var(--fast) var(--ease)}
+select{display:block;width:100%;color:var(--text);background:var(--canvas);border:1px solid var(--control-border);margin:8px 0 16px}
+.btn{justify-content:center;border:1px solid var(--control-border);color:var(--text);background:transparent;gap:8px}
+.btn:not(:disabled):hover{background:var(--raised)}.primary{background:var(--electric);color:var(--on-electric);border-color:transparent}
+.btn.primary:hover{background:var(--accent-hover)}
+.btn:disabled{color:var(--muted);background:var(--raised);border-color:transparent}
+.row,.group{flex-wrap:wrap}
+.hint{font-size:var(--small);margin-top:16px;color:var(--secondary);gap:8px;min-height:24px}
+.hint svg{color:var(--accent)}
+.signals{grid-column:1/-1}
+.samples{display:grid;grid-template-columns:26% 1fr;align-items:center}
+figure{display:grid;justify-items:center;border-right:1px solid var(--border);padding-right:24px}
+.dial{position:relative;width:184px;max-width:100%}
+.dial svg{width:100%;height:auto;display:block;stroke-linecap:butt;stroke-width:4.3}
+.value{position:absolute;inset:34% 0 auto;text-align:center}
+.value b{font-size:2.9rem;letter-spacing:-.06em;line-height:1.1}
+.value span{color:var(--muted);font-size:var(--small);margin-left:5px}
+figcaption{font-size:var(--small);color:var(--secondary);margin-top:4px;text-align:center}
+.legend{padding-left:var(--space-8);min-width:0}
+.group{gap:10px}
+.tag,.sev{color:var(--tone);font-size:var(--small);font-weight:600;gap:7px}
+.tag{background:color-mix(in srgb,var(--tone) 9%,transparent);padding:5px 10px;border-radius:var(--radius-sm)}
+.tag svg,.sev svg{width:16px;height:16px}
+.sev svg{stroke-width:3;stroke-linecap:butt}
+.sep{height:1px;background:var(--border);margin:17px 0}
+.severities{gap:var(--space-8)}
+.example{display:grid;grid-template-columns:auto 1fr auto;gap:16px;align-items:center;border-top:1px solid var(--border);padding-top:18px;margin-top:21px}
+.symbol{width:42px;height:42px;background:var(--raised);display:grid;place-items:center;color:var(--accent);border-radius:var(--radius-md)}
+.symbol svg{width:24px;height:24px}
+.example strong{font-size:.96rem;font-weight:600}
+.example code{display:inline;color:var(--accent);margin-right:8px}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:20px 0 30px}
+@media(min-width:991px){
+ header .wrap{min-height:68px}.intro{margin:22px 0}
+ section{padding:18px 24px}h2{margin-bottom:14px}
+ .specimen{margin-top:14px;padding-top:11px}
+ .example{margin-top:14px;padding-top:14px}
+ footer{padding:14px 0}
+}
+@media(max-width:990px){.grid{grid-template-columns:1fr}.samples{grid-template-columns:29% 1fr}.wrap{max-width:750px}.severities{gap:18px}}
+@media(max-width:720px){
+ .intro{align-items:start;flex-direction:column;gap:14px;margin:24px 0 20px}
+ header .wrap .meta{max-width:none;white-space:nowrap;font-size:.66rem}
+ header .wrap{min-height:72px}.identity{display:grid;grid-template-columns:auto 1fr;gap:0 7px}.identity img{grid-row:span 2;width:35px}.identity strong{font-size:1rem}.identity small{padding:0;border:0;margin:0;font-size:.69rem}
+ header .meta{font-size:.68rem;letter-spacing:0;max-width:9em;text-align:right}
+ .grid{gap:14px}section{padding:18px 16px}.swatches{gap:5px;font-size:.75rem}.swatches code{font-size:clamp(.59rem,2.9vw,.75rem)}
+ .chip{height:44px}.specimen strong{font-size:1.22rem}.specimen small{font-size:.7rem}
+ .samples{display:block}figure{padding:0 0 19px;border-right:0;border-bottom:1px solid var(--border)}.legend{padding:18px 0 0}
+ .row{gap:8px}.btn{flex:auto;padding:0 10px}.btn:disabled{flex-basis:100%}
+ .severities{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+ .example{grid-template-columns:1fr auto;gap:9px}.symbol{display:none}.example code{display:block}.example p{margin-top:6px}.example .tag{align-self:start}
+ .hint{align-items:flex-start}.hint svg{margin-top:2px}
+}
+@media(max-width:360px){.swatches{grid-template-columns:repeat(3,1fr)}header .wrap .meta{white-space:normal;max-width:6em}h1{font-size:1.75rem}}
+</style></head>
+<body>
+<header><div class="wrap"><div class="identity"><img src="assets/logo.svg" alt=""><strong data-brand-name></strong><small>Provisional logo</small></div><span class="meta">Rev. 01 &nbsp; / &nbsp; In review</span></div></header>
+<main class="wrap">
+<div class="intro"><div><div class="eyebrow">Design system</div><h1>Interface foundations</h1><p>Cloud Security Posture Management</p></div><span class="demo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8M10 3v6L4 19q-1 2 2 2h12q3 0 2-2L14 9V3M7 15h10"/></svg><b>DEMO</b> · Synthetic data</span></div>
+<div class="grid">
+<section><h2><span class="no">01</span>Color &amp; typography</h2>
+<div class="swatches"><div><div class="chip" style="background:var(--canvas)"></div>Ink<code data-token="canvas"></code></div><div><div class="chip" style="background:var(--surface)"></div>Slate<code data-token="surface"></code></div><div><div class="chip" style="background:var(--electric)"></div>Electric<code data-token="electric"></code></div><div><div class="chip" style="background:var(--accent)"></div>Sky<code data-token="accent"></code></div><div><div class="chip" style="background:var(--text)"></div>Frost<code data-token="text"></code></div></div>
+<div class="specimen"><strong>Security Overview</strong><small>Heading</small><p>Evidence and recommendations</p><small>Body</small><code>NUV-001 &nbsp; us-east-2</code><small>Metadata</small></div>
+</section>
+<section><h2><span class="no">02</span>Inputs &amp; actions</h2>
+<form id="preview"><label for="scenario">Component state</label>
+<select id="scenario"><option>Ready</option><option>Loading</option><option>Empty</option><option>Partial</option><option>Error</option></select>
+<div class="row"><button class="btn primary" type="submit">Preview state <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button><button type="reset" class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg> Reset</button><button class="btn" type="button" disabled>Run audit</button></div>
+<div class="hint" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M5 12l4 4L19 6"/></svg><span id="message">Local preview only. No cloud connection.</span></div>
+</form></section>
+<section class="signals"><h2><span class="no">03</span>Security indicators</h2>
+<div class="samples"><figure><div class="dial"><svg viewBox="0 0 200 137" aria-hidden="true"><path d="M100 9v16" transform="rotate(-110 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-104.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-99 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-93.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-88 100 100)" stroke="var(--electric)"/><path d="M100 9v16" transform="rotate(-82.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-77 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-71.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-66 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-60.5 100 100)" stroke="var(--electric)"/><path d="M100 9v16" transform="rotate(-55 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-49.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-44 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-38.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-33 100 100)" stroke="var(--electric)"/><path d="M100 9v16" transform="rotate(-27.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-22 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-16.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-11 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(-5.5 100 100)" stroke="var(--electric)"/><path d="M100 9v16" transform="rotate(0 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(5.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(11 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(16.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(22 100 100)" stroke="var(--electric)"/><path d="M100 9v16" transform="rotate(27.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(33 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(38.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(44 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(49.5 100 100)" stroke="var(--electric)"/><path d="M100 9v16" transform="rotate(55 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(60.5 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(66 100 100)" stroke="var(--electric)"/><path d="M100 9v12" transform="rotate(71.5 100 100)" stroke="var(--border)"/><path d="M100 9v12" transform="rotate(77 100 100)" stroke="var(--border)"/><path d="M100 9v16" transform="rotate(82.5 100 100)" stroke="var(--border)"/><path d="M100 9v12" transform="rotate(88 100 100)" stroke="var(--border)"/><path d="M100 9v12" transform="rotate(93.5 100 100)" stroke="var(--border)"/><path d="M100 9v12" transform="rotate(99 100 100)" stroke="var(--border)"/><path d="M100 9v12" transform="rotate(104.5 100 100)" stroke="var(--border)"/><path d="M100 9v16" transform="rotate(110 100 100)" stroke="var(--border)"/></svg><div class="value"><b>80</b><span>/ 100</span></div></div>
+<figcaption>Security score · 100% coverage</figcaption></figure>
+<div class="legend"><span class="sub">Control status</span><div class="group"><span class="tag" style="--tone:var(--pass)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M5 12l4 4L19 6"/></svg>Pass</span><span class="tag" style="--tone:var(--fail)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M6 6l12 12M6 18 18 6"/></svg>Fail</span><span class="tag" style="--tone:var(--unknown)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 8a4 4 0 1 1 6 3.46Q12 13 12 15M12 19h.01"/></svg>Unknown</span><span class="tag" style="--tone:var(--error)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6m0 4h.01"/></svg>Error</span><span class="tag" style="--tone:var(--na)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M6 12h12"/></svg>Not applicable</span></div>
+<div class="sep"></div><span class="sub">Finding severity</span><div class="group severities"><span class="sev" style="--tone:var(--critical)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V14" opacity="1"/><path d="M8 17V10" opacity="1"/><path d="M13 17V6" opacity="1"/><path d="M18 17V2" opacity="1"/></svg>Critical</span><span class="sev" style="--tone:var(--high)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V14" opacity="1"/><path d="M8 17V10" opacity="1"/><path d="M13 17V6" opacity="1"/><path d="M18 17V2" opacity="0.22"/></svg>High</span><span class="sev" style="--tone:var(--medium)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V14" opacity="1"/><path d="M8 17V10" opacity="1"/><path d="M13 17V6" opacity="0.22"/><path d="M18 17V2" opacity="0.22"/></svg>Medium</span><span class="sev" style="--tone:var(--low)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 17V14" opacity="1"/><path d="M8 17V10" opacity="0.22"/><path d="M13 17V6" opacity="0.22"/><path d="M18 17V2" opacity="0.22"/></svg>Low</span></div></div></div>
+<div class="example"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a5 5 0 1 1 1-10 6 6 0 0 1 11 3 3.5 3.5 0 0 1 0 7Z"/></svg></span><div><strong><code>NUV-001</code> Public S3 bucket policy</strong><p>Public access is possible. Object access has not been verified.</p></div><span class="tag" style="--tone:var(--fail)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M6 6l12 12M6 18 18 6"/></svg>Fail</span></div>
+</section></div>
+<footer><small>Component reference · Synthetic examples</small><small>English / Dark theme</small></footer>
+</main>
+<script>
+document.querySelectorAll('[data-token]').forEach(item => {
+  item.textContent = getComputedStyle(document.documentElement).getPropertyValue('--'+item.dataset.token).trim().toUpperCase();
+});
+const form = document.querySelector('#preview'), output = document.querySelector('#message');
+const states = ['Local preview only. No cloud connection.', 'Loading audit results…', 'No audits available.', 'Coverage is incomplete. The score is provisional.', 'Unable to load audit results. Try again.'];
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const i = document.querySelector('#scenario').selectedIndex;
+  output.textContent = states[i];
+  output.previousElementSibling.innerHTML = ['<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M5 12l4 4L19 6"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M6 12h12"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M6 12h12"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 8a4 4 0 1 1 6 3.46Q12 13 12 15M12 19h.01"/></svg>','<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6m0 4h.01"/></svg>'][i].replace(/^<svg[^>]*>|<\/svg>$/g,'');
+  output.previousElementSibling.style.color = 'var(--'+['accent','accent','na','unknown','error'][i]+')';
+});
+form.addEventListener('reset', () => setTimeout(()=>form.requestSubmit(),0));
+</script></body></html>

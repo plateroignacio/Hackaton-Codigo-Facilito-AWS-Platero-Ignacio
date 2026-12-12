@@ -1,2 +1,5 @@
-/** Entrada aislada para los datos ficticios de C-04. */
-export const mode = 'demo' as const
+﻿import { createElement } from 'react'
+import { createRoot } from 'react-dom/client'
+import { Dashboard } from '../shared/Dashboard'
+import { demo } from './source'
+createRoot(document.getElementById('root')!).render(createElement(Dashboard, { source: demo }))

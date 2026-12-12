@@ -1,0 +1,59 @@
+:root {
+  color-scheme: dark;
+  --canvas:#090f1b;
+  --surface:#101a2a;
+  --raised:#18263b;
+  --border:#283951;
+  --control-border:#607794;
+  --text:#f2f6ff;
+  --secondary:#b4c2d8;
+  --muted:#94a9c5;
+  --electric:#478bff;
+  --accent:#80b5ff;
+  --accent-hover:#6ea5ff;
+  --on-electric:#050e1c;
+  --focus:#9edfff;
+  --critical:#ff829a;
+  --high:#ffad72;
+  --medium:#f5d36e;
+  --low:#80caff;
+  --pass:#5fe0b3;
+  --fail:var(--critical);
+  --unknown:var(--medium);
+  --error:#d4a5ff;
+  --na:var(--secondary);
+  --sans:"Segoe UI",system-ui,sans-serif;
+  --mono:Consolas,"SFMono-Regular",monospace;
+  --title:clamp(2rem,3.1vw,2.75rem);
+  --section:1.125rem;
+  --body:1rem;
+  --small:.875rem;
+  --label:.75rem;
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --space-5:20px;
+  --space-6:24px;
+  --space-8:32px;
+  --space-10:40px;
+  --radius-sm:6px;
+  --radius-md:9px;
+  --radius-lg:14px;
+  --shadow:0 10px 24px rgb(0 0 0 / .12);
+  --focus-ring:3px solid var(--focus);
+  --fast:140ms;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --target:44px;
+}
+* { box-sizing:border-box }
+body { margin:0; background:var(--canvas); color:var(--text); font:var(--body)/1.5 var(--sans); font-variant-numeric:tabular-nums }
+:focus-visible { outline:var(--focus-ring); outline-offset:4px }
+button,input,select { font:inherit; min-height:var(--target) }
+button,select { cursor:pointer }
+button:disabled { cursor:not-allowed }
+::selection { background:var(--accent);color:var(--on-electric) }
+@media (prefers-reduced-motion:reduce) {
+  :root { --fast:0s }
+  *,*::before,*::after { transition:none!important; animation:none!important; scroll-behavior:auto!important }
+}

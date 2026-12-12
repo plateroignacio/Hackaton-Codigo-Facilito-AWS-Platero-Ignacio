@@ -1,0 +1,93 @@
+﻿import { isScan, isPage, isError, isAnalysis } from 'virtual:validators'
+import { valid, Problem, type Source } from '../shared/source'
+
+export interface Session {
+  token: string
+  scopes: readonly string[]
+  expiresAt: number
+}
+export function client(
+  origin: string,
+  session: Session,
+  expire: () => void,
+  transport = fetch,
+  timeout = 15000,
+): Source {
+  const url = new URL(origin)
+  if (url.origin !== origin || url.protocol !== 'https:') throw new Problem(400)
+  const allowed = (scope: string) => session.scopes.includes(scope)
+  let creating = false
+  async function request<T>(
+    scope: string,
+    path: string,
+    check: (v: unknown) => v is T,
+    signal: AbortSignal,
+    body?: object,
+    status = 200,
+  ) {
+    if (!allowed(scope)) throw new Problem(403)
+    if (session.expiresAt <= Date.now()) {
+      expire()
+      throw new Problem(401)
+    }
+    const limit = AbortSignal.timeout(timeout)
+    const combined = AbortSignal.any([signal, limit])
+    try {
+      const res = await transport(origin + '/v1/scans' + path, {
+        method: body ? 'POST' : 'GET',
+        headers: {
+          Authorization: 'Bearer ' + session.token,
+          ...(body ? { 'Content-Type': 'application/json' } : {}),
+        },
+        body: JSON.stringify(body),
+        signal: combined,
+        redirect: 'error',
+        credentials: 'omit',
+        cache: 'no-store',
+        referrerPolicy: 'no-referrer',
+      })
+      if (res.status === 401 || session.expiresAt <= Date.now()) {
+        expire()
+        throw new Problem(401)
+      }
+      const data: unknown = await res.json().catch(() => null)
+      combined.throwIfAborted()
+      if (res.status !== status) {
+        if (isError(data) && data.code === 'PARTIAL_INVENTORY') throw new Problem(503)
+        throw new Problem(res.ok ? 422 : res.status)
+      }
+      return valid(check, data)
+    } catch (e) {
+      if (e instanceof Problem) throw e
+      throw new Problem(limit.aborted ? 408 : 0)
+    }
+  }
+  function route(id: string) {
+    if (!id || id === '.' || id === '..') throw new Problem(400)
+    return '/' + encodeURIComponent(id)
+  }
+  return {
+    page: (cursor, s) =>
+      request('scans:read', cursor === null ? '' : '?' + new URLSearchParams({ cursor }), isPage, s),
+    async read(id, s) {
+      const scan = await request('scans:read', route(id), isScan, s)
+      if (scan.scanId !== id) throw new Problem(422)
+      return scan
+    },
+    create: allowed('scans:write')
+      ? async (s) => {
+          if (creating) throw new Problem(409)
+          creating = true
+          try {
+            return await request('scans:write', '', isScan, s, {}, 201)
+          } finally {
+            creating = false
+          }
+        }
+      : undefined,
+    explain: allowed('analysis:write')
+      ? (id, findingId, s) =>
+          request('analysis:write', route(id) + '/analysis', isAnalysis, s, { findingId })
+      : undefined,
+  }
+}
