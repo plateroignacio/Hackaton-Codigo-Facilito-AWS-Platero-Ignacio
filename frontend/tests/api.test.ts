@@ -57,3 +57,18 @@ test('timeout', async () => {
   })
   expect(send).toHaveBeenCalledTimes(1)
 })
+test('compatibility binds both ids and requires read permission', async () => {
+  const pair = { baselineId: 'a+b', currentId: 'current', status: 'COMPATIBLE' }
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json(pair))
+    .mockResolvedValueOnce(Response.json({ ...pair, currentId: 'wrong' }))
+  const api = client(origin, session, vi.fn(), send)
+  await expect(api.compatibility('a+b', 'current', s)).resolves.toEqual(pair)
+  expect(send.mock.calls[0][0]).toBe(origin + '/v1/scans/current/compatibility?baselineId=a%2Bb')
+  await expect(api.compatibility('a+b', 'current', s)).rejects.toMatchObject({ status: 422 })
+  await expect(
+    client(origin, { ...session, scopes: [] }, vi.fn(), send).compatibility('a', 'b', s),
+  ).rejects.toMatchObject({ status: 403 })
+  expect(send).toHaveBeenCalledTimes(2)
+})

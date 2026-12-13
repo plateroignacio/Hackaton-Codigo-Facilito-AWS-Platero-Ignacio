@@ -8,6 +8,7 @@ export const labels = [
 ]
 export const services = ['S3', 'EC2', 'IAM', 'IAM', 'EBS', 'CloudTrail']
 export const paths: Record<string, string> = {
+  History: 'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2',
   Overview: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   Findings: 'M12 3 1.5 21h21L12 3Zm0 6v5m0 3h.01',
   Controls: 'M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6',

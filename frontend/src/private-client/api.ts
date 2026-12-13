@@ -1,4 +1,4 @@
-﻿import { isScan, isPage, isError, isAnalysis } from 'virtual:validators'
+import { isCompatibility, isScan, isPage, isError, isAnalysis } from 'virtual:validators'
 import { valid, Problem, type Source } from '../shared/source'
 
 export interface Session {
@@ -67,6 +67,17 @@ export function client(
     return '/' + encodeURIComponent(id)
   }
   return {
+    async compatibility(baselineId, currentId, signal) {
+      if (!baselineId || baselineId === currentId) throw new Problem(400)
+      const pair = await request(
+        'scans:read',
+        route(currentId) + '/compatibility?' + new URLSearchParams({ baselineId }),
+        isCompatibility,
+        signal,
+      )
+      if (pair.currentId !== currentId || pair.baselineId !== baselineId) throw new Problem(422)
+      return pair
+    },
     page: (cursor, s) =>
       request('scans:read', cursor === null ? '' : '?' + new URLSearchParams({ cursor }), isPage, s),
     async read(id, s) {

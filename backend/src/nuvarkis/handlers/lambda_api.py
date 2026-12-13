@@ -25,7 +25,8 @@ def services():
     config = Config(connect_timeout=1, read_timeout=1, retries={"total_max_attempts": 1},
                     ignore_configured_endpoint_urls=True)
     db = session.client("dynamodb", config=config)
-    return Scans(DynamoAudits(cursor, db, os.environ["NUVARKIS_TABLE"]), session, key)
+    return Scans(DynamoAudits(cursor, db, os.environ["NUVARKIS_TABLE"]), session, key,
+                 target_binding=os.getenv("NUVARKIS_TARGET_BINDING"))
 
 
 class LocalQuota:
@@ -36,7 +37,11 @@ class LocalQuota:
         self.counts = {}
 
     def __call__(self, owner, route):
-        if not route.startswith("POST "):
+        if route == "GET /v1/scans/{id}/compatibility":
+            limit = 30
+        elif route.startswith("POST "):
+            limit = 5
+        else:
             return True
         window = int(self.clock() // 60)
         if window != self.window:
@@ -44,7 +49,7 @@ class LocalQuota:
             self.window = window
         key = owner, route
         self.counts[key] = self.counts.get(key, 0) + 1
-        return self.counts[key] <= 5
+        return self.counts[key] <= limit
 
 
 lambda_handler = Api(Cognito(os.getenv("NUVARKIS_ISSUER"), os.getenv("NUVARKIS_CLIENT"),

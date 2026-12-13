@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; style-src 'self'">
+<title>Security History · NUVARKIS</title>
+<link rel="icon" href="../../../../../design-system/assets/logo.svg">
+<link rel="stylesheet" href="../../../../../design-system/tokens.css">
+<link rel="stylesheet" href="../../../archive/2026-12-12-implement-security-dashboard/mockups/preview.css">
+<link rel="stylesheet" href="history.css">
+<script defer src="../../../../../design-system/brand.js"></script><script defer src="history.js"></script></head>
+<body><a class="skip" href="#main">Skip to content</a><header><div class="bar"><span class="logo"><img src="../../../../../design-system/assets/logo.svg" alt=""><b data-brand-name></b></span>
+<nav aria-label="Primary"><a href="../../../archive/2026-12-12-implement-security-dashboard/mockups/security-overview.html">Overview</a><a href="../../../archive/2026-12-12-implement-security-dashboard/mockups/security-findings.html">Findings</a><a href="../../../archive/2026-12-12-implement-security-dashboard/mockups/security-controls.html">Controls</a><a href="#main" aria-current="page">History</a></nav><span class="demo"><b>DEMO</b> · Synthetic data</span></div></header>
+<main id="main"><div class="head"><div><h1>Security History</h1><div class="meta">us-east-2 &nbsp; · &nbsp; December 2026 &nbsp; · &nbsp; UTC</div></div>
+<label class="picker">Preview state <select id="mode"><option value="0">Comparison</option><option value="1">Partial coverage</option><option value="2">Failed audit</option><option value="3">Incompatible</option><option value="4">Unverified</option><option value="5">Single audit</option><option value="6">No audits</option><option value="7">Loading</option><option value="8">Request error</option></select></label></div>
+<div id="state" role="status"></div>
+<div id="content"><div class="panels"><section><h2>Score over time</h2><p class="quiet">Weighted v1 · Score out of 100</p>
+<svg class="plot" viewBox="0 0 440 195" role="img" aria-label="Scores by date. Exact values in audit history.">
+<text x="0" y="21">100</text><path class="grid" d="M38 17H430"/><text x="0" y="56">75</text><path class="grid" d="M38 52H430"/><text x="0" y="91">50</text><path class="grid" d="M38 87H430"/><text x="0" y="126">25</text><path class="grid" d="M38 122H430"/><text x="0" y="161">0</text><path class="grid" d="M38 157H430"/>
+<g id="series"><path class="line" d="M55 108 L170 87"/>
+<g class="point p0"><circle cx="55" cy="108" r="5"/><text x="55" y="91" text-anchor="middle">35</text><text x="55" y="185" text-anchor="middle">Dec 3</text></g><g class="point p1"><circle cx="170" cy="87" r="5"/><text x="170" y="70" text-anchor="middle">50</text><text x="170" y="185" text-anchor="middle">Dec 6</text></g><g class="point p2"><path d="M285 95l7 7-7 7-7-7z"/><text x="285" y="85.554" text-anchor="middle">38.89</text><text x="285" y="185" text-anchor="middle">Dec 9</text></g><g class="point p3"><circle cx="400" cy="66" r="5"/><text x="400" y="49" text-anchor="middle">65</text><text x="400" y="185" text-anchor="middle">Dec 12</text></g></g></svg>
+<div class="quiet" id="legend">● Complete &nbsp; <span class="warn">◇ Provisional</span></div></section>
+<section><h2>Compare audits</h2><div class="dates"><label>Baseline<select id="base"><option>Dec 6 · 14:32</option><option>Dec 9 · 14:32</option></select></label><label>Current<select id="current"><option>Dec 12 · 14:32</option></select></label></div>
+<div id="comparison"><div class="delta"><strong>+15</strong> score points <span>50 → 65</span></div><div class="counts"><div>New<b>1</b></div><div>Persistent<b>2</b></div><div>Resolved<b>2</b></div></div>
+<details><summary>Review changes</summary><p>New · Console MFA missing</p><p>Persistent · SSH and RDP exposure</p><p>Resolved · Administrative access and EBS encryption</p></details></div>
+<p id="blocked"></p></section></div>
+<section class="history"><div class="heading"><h2>Audit history</h2><span class="quiet">Findings by severity</span></div>
+<table aria-label="Audit history"><thead><tr><th>Date · UTC</th><th>Status</th><th>Score</th><th>Coverage</th><th>Critical</th><th>High</th><th>Medium</th><th>Low</th></tr></thead><tbody id="rows"></tbody></table></section></div>
+</main></body></html>

@@ -1,0 +1,29 @@
+body{--muted:var(--secondary)}
+[hidden],#state:empty,#blocked:empty{display:none}
+main{padding-bottom:32px}
+.panels,.dates,.counts{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.picker,.dates label{display:grid;gap:5px;color:var(--secondary);font-size:13px}
+select{background:var(--canvas);color:var(--text);border:1px solid var(--control-border);border-radius:var(--radius-md);padding:0 12px;min-width:0;width:100%}
+.plot{display:block;width:100%;height:auto;margin:14px 0 8px}
+.plot text{font-size:12px;fill:var(--secondary);stroke:none}
+.grid{stroke:var(--border);stroke-width:1}
+.line,.point{stroke:var(--electric);stroke-width:3}
+.point{fill:var(--canvas)}
+.point text:first-of-type{font-weight:700;fill:var(--text)}
+.warn,.point.p2,td:nth-child(7){color:var(--medium);stroke:var(--medium)}
+.dates{grid-template-columns:1fr 1fr;margin-top:14px}
+.delta{display:flex;align-items:baseline;gap:10px;color:var(--secondary);margin:12px 0}
+.delta strong{font-size:40px;color:var(--pass);letter-spacing:-.04em}
+.delta span{margin-left:auto;color:var(--text)}
+.counts{grid-template-columns:repeat(3,1fr);gap:6px;background:var(--canvas);border-radius:var(--radius-md);padding:14px;color:var(--secondary)}
+.counts b{display:block;color:var(--text);font-size:24px}
+summary{min-height:44px;color:var(--accent);cursor:pointer}
+.history{margin-top:20px}
+.history td{height:55px}
+#state,#blocked{color:var(--medium);padding:16px;background:var(--raised);margin:0 0 20px;border-radius:var(--radius-md)}
+#blocked{margin-top:24px}
+td:nth-child(5){color:var(--critical)}td:nth-child(6){color:var(--high)}td:nth-child(8){color:var(--low)}
+[data-state="2"] .p3,[data-state="5"] .point:not(.p3),[data-state="5"] .line{display:none}
+[data-state="5"] .dates,[data-state="5"] #legend{display:none}
+@media(max-width:950px){.panels{grid-template-columns:1fr}.history tr{display:grid;grid-template-columns:repeat(4,1fr)}.history td{display:grid;height:auto;grid-column:auto;gap:3px;font-size:13px;padding:4px}.history td:before{content:attr(data-label);font-size:12px;color:var(--secondary)}.history td:nth-child(4) code:before{content:none}.history td:last-child:before{content:attr(data-label)}}
+@media(max-width:560px){nav a{font-size:12px}.picker{width:100%}.dates{gap:8px}.dates label{min-width:0}select{padding:0 4px;font-size:13px}.counts{font-size:13px}.history td{padding:0}.history tr{gap:10px 4px}.plot text{font-size:15px}.history .heading{display:block}}

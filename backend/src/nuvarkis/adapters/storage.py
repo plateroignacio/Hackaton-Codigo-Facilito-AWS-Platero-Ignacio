@@ -17,9 +17,11 @@ def keys(owner, scan_id):
     return {"PK": {"S": owner}, "SK": {"S": scan_id}}
 
 
-def pack(owner, scan):
+def pack(owner, scan, continuity=None):
     checked("Scan", scan)
     item = dict(keys(owner, scan["scanId"]), payload={"S": encode(scan)})
+    if continuity is not None:
+        item["continuity"] = {"S": continuity}
     # Conservative allowance includes attribute names and item overhead.
     size = 100 + sum(len(k) + len(v["S"].encode()) for k, v in item.items())
     if size > MAX_ITEM:
@@ -39,6 +41,16 @@ def unpack(owner, item, expected=None):
 class Pages:
     def __init__(self, cursor):
         self.cursor = cursor
+
+    def get_record(self, owner, scan_id):
+        item = self._read(owner, scan_id)
+        if item is None:
+            return None
+        return unpack(owner, item, scan_id), item.get("continuity", {}).get("S")
+
+    def get(self, owner, scan_id):
+        record = self.get_record(owner, scan_id)
+        return record[0] if record is not None else None
 
     def list_page(self, owner, cursor=None):
         if not owner:
@@ -71,18 +83,18 @@ class MemoryAudits(Pages):
         self.rows = {}
         self.lock = Lock()
 
-    def create(self, owner, scan):
-        item = pack(owner, scan)
+    def create(self, owner, scan, *, continuity=None):
+        item = pack(owner, scan, continuity)
         with self.lock:
             partition = self.rows.setdefault(owner, {})
             if scan["scanId"] in partition:
                 raise Problem(503, "WRITE_CONFLICT")
             partition[scan["scanId"]] = item
 
-    def get(self, owner, scan_id):
+    def _read(self, owner, scan_id):
         keys(owner, scan_id)
-        item = self.rows.get(owner, {}).get(scan_id)
-        return unpack(owner, item, scan_id) if item else None
+        with self.lock:
+            return self.rows.get(owner, {}).get(scan_id)
 
     def _query(self, owner, after):
         with self.lock:
@@ -96,8 +108,8 @@ class DynamoAudits(Pages):
         super().__init__(cursor)
         self.client, self.table = client, table
 
-    def create(self, owner, scan):
-        item = pack(owner, scan)
+    def create(self, owner, scan, *, continuity=None):
+        item = pack(owner, scan, continuity)
         try:
             self.client.put_item(TableName=self.table, Item=item,
                                  ConditionExpression="attribute_not_exists(PK)")
@@ -106,12 +118,10 @@ class DynamoAudits(Pages):
                 raise Problem(503, "WRITE_CONFLICT") from None
             raise
 
-    def get(self, owner, scan_id):
+    def _read(self, owner, scan_id):
         result = self.client.get_item(TableName=self.table, Key=keys(owner, scan_id),
                                       ConsistentRead=True)
-        if "Item" not in result:
-            return None
-        return unpack(owner, result["Item"], scan_id)
+        return result.get("Item")
 
     def _query(self, owner, after):
         params = dict(TableName=self.table, KeyConditionExpression="PK = :owner",

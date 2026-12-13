@@ -1,9 +1,9 @@
-﻿// Synthetic display data only. No score computation.
+// Synthetic display data only. No score computation.
 export const examples = {
   sample: {
     schemaVersion: 1,
     scanId: 'demo-a',
-    createdAt: '2026-12-12T14:32:00Z',
+    createdAt: '2026-12-06T14:32:00Z',
     scope: {
       region: 'us-east-2',
       exclusions: ['outside-region', 'directory-buckets'],
@@ -93,7 +93,7 @@ export const examples = {
   partial: {
     schemaVersion: 1,
     scanId: 'demo-b',
-    createdAt: '2026-12-12T14:32:00Z',
+    createdAt: '2026-12-09T14:32:00Z',
     scope: {
       region: 'us-east-2',
       exclusions: ['outside-region', 'directory-buckets'],

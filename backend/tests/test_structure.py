@@ -31,6 +31,7 @@ class StructureTests(unittest.TestCase):
             ("post", "/scans"): "scans:write",
             ("get", "/scans"): "scans:read",
             ("get", "/scans/{id}"): "scans:read",
+            ("get", "/scans/{id}/compatibility"): "scans:read",
             ("post", "/scans/{id}/analysis"): "analysis:write",
         }
         self.assertEqual(API["servers"], [{"url": "/v1"}])

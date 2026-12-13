@@ -18,7 +18,7 @@ def validator(name):
 
 def test_api():
     validate(API)
-    assert sum(map(len, API["paths"].values())) == 4
+    assert sum(map(len, API["paths"].values())) == 5
     for path in API["paths"].values():
         for operation in path.values():
             assert operation["security"][0]["Cognito"]
@@ -28,6 +28,18 @@ def test_api():
 @pytest.mark.parametrize("name", API["components"]["schemas"])
 def test_schema_definition(name):
     Draft202012Validator.check_schema(API["components"]["schemas"][name])
+
+
+@pytest.mark.parametrize("status", ["COMPATIBLE", "INCOMPATIBLE", "UNVERIFIED"])
+def test_compatibility_schema(status):
+    check = validator("Compatibility")
+    result = dict(baselineId="first", currentId="next", status=status)
+    check.validate(result)
+    for invalid in ({"baselineId": ""}, {"currentId": None}, {"status": "RESOLVED"},
+                    {"owner": "x"}, {"continuity": "x"}):
+        assert not check.is_valid(result | invalid)
+    for key in result:
+        assert not check.is_valid({k: v for k, v in result.items() if k != key})
 
 
 @pytest.mark.parametrize("case", DATA["cases"], ids=lambda item: item["name"])

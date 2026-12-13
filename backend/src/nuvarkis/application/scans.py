@@ -7,6 +7,7 @@ from nuvarkis.domain.rules import RECOMMENDATIONS
 from nuvarkis.domain.scoring import metrics
 from .audit import Context, Result, audit
 from .contracts import Problem, checked
+from .continuity import compatibility, marker
 from .repositories import Audits
 
 
@@ -35,9 +36,10 @@ def assemble(result: Result, scan_id, created):
 
 class Scans:
     def __init__(self, repo: Audits, session, reference_key, *, engine=audit,
-                 clock=time.monotonic, wall=time.time, new_id=uuid7):
+                 clock=time.monotonic, wall=time.time, new_id=uuid7, target_binding=None):
         self.repo, self.session, self.reference_key = repo, session, reference_key
         self.engine, self.clock, self.wall, self.new_id = engine, clock, wall, new_id
+        self.target_binding = target_binding
 
     def create(self, owner, deadline):
         context = Context(owner, "us-east-2", self.reference_key)
@@ -48,13 +50,23 @@ class Scans:
         scan = assemble(result, self.new_id(), self.wall())
         if deadline - self.clock() < 4:
             raise Problem(503, "DEADLINE")
-        self.repo.create(owner, scan)
+        self.repo.create(owner, scan, continuity=marker(self.reference_key, owner, self.target_binding))
         if self.clock() >= deadline:
             raise Problem(503, "WRITE_UNCONFIRMED")
         return scan
 
     def page(self, owner, cursor):
         return self.repo.list_page(owner, cursor)
+
+    def compare(self, owner, baseline_id, current_id):
+        if baseline_id == current_id:
+            raise Problem(400, "INVALID_REQUEST")
+        baseline = self.repo.get_record(owner, baseline_id)
+        current = self.repo.get_record(owner, current_id)
+        if baseline is None or current is None:
+            raise Problem(404, "NOT_FOUND")
+        return dict(baselineId=baseline_id, currentId=current_id,
+                    status=compatibility(baseline, current))
 
     def detail(self, owner, scan_id):
         scan = self.repo.get(owner, scan_id)

@@ -1,4 +1,4 @@
-﻿export const levels = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
+export const levels = ['CRITICAL', 'HIGH', 'MEDIUM', 'LOW']
 export interface Finding {
   findingId: string
   severity: string
@@ -10,10 +10,13 @@ export interface Control {
   ruleId: string
   status: string
   reasonCode: string
-  evidenceSummary: string
+  evidenceSummary?: string
   findings: Finding[]
 }
 export interface Scan {
+  schemaVersion: number
+  rulesVersion: string
+  scoreVersion: string
   scanId: string
   createdAt: string
   scope: { region: string; exclusions: string[] }
@@ -31,7 +34,14 @@ export interface Analysis {
   explanation: string
   source: string
 }
+export interface Compatibility {
+  baselineId: string
+  currentId: string
+  status: 'COMPATIBLE' | 'INCOMPATIBLE' | 'UNVERIFIED'
+}
 export interface Source {
+  historyIds?: readonly string[]
+  compatibility: (baselineId: string, currentId: string, signal: AbortSignal) => Promise<Compatibility>
   samples?: Record<string, { label: string; evidence?: string; verify?: string }>
   names?: Record<string, string>
   page: (cursor: string | null, signal: AbortSignal) => Promise<Page>

@@ -1109,3 +1109,26 @@ dialog dd {
     gap: 6px;
   }
 }
+
+@media (max-width: 1080px) {
+  nav {
+    gap: 4px;
+  }
+  nav a {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 680px) {
+  nav svg {
+    display: none;
+  }
+  nav a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 365px) {
+  nav a {
+    padding-inline: 1px;
+    font-size: 12px;
+  }
+}

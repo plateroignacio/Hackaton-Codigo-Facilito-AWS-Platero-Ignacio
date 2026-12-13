@@ -45,7 +45,9 @@ def parse(event, operation):
             allowed = {p["name"] for p in operation["parameters"] if p["in"] == source}
             if not isinstance(values, dict) or not set(values) <= allowed:
                 raise ValueError
-            if source == "path" and set(values) != allowed:
+            required = {p["name"] for p in operation["parameters"]
+                        if p["in"] == source and p.get("required")}
+            if not required <= values.keys():
                 raise ValueError
             if any(not isinstance(v, str) or not v.strip() for v in values.values()):
                 raise ValueError
@@ -67,7 +69,9 @@ def parse(event, operation):
             checked(schema_name(operation["requestBody"]), body)
         elif body not in (None, ""):
             raise ValueError
-        return params.get("id"), query.get("cursor"), body
+        if "baselineId" in query and query["baselineId"] == params.get("id"):
+            raise ValueError
+        return params.get("id"), query, body
     except (ValueError, TypeError, KeyError, RecursionError, ValidationError):
         raise Problem(400, "INVALID_REQUEST") from None
 
@@ -91,7 +95,7 @@ class Api:
         op = ROUTES[route]
         now = self.wall()
         owner = self.identity.authorize(request, op["security"][0]["Cognito"][0], now)
-        scan_id, cursor, body = parse(event, op)
+        scan_id, query, body = parse(event, op)
         if not self.quota(owner, route):
             raise Problem(429, "RATE_LIMIT")
         age = now - request["timeEpoch"] / 1000
@@ -108,7 +112,9 @@ class Api:
         else:
             status = 200
             if route == "GET /v1/scans":
-                result = service.page(owner, cursor)
+                result = service.page(owner, query.get("cursor"))
+            elif route == "GET /v1/scans/{id}/compatibility":
+                result = service.compare(owner, query["baselineId"], scan_id)
             elif route == "GET /v1/scans/{id}":
                 result = service.detail(owner, scan_id)
             elif route == "POST /v1/scans/{id}/analysis":

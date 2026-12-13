@@ -1,4 +1,4 @@
-﻿import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import Ajv from 'ajv/dist/2020'
 import addFormats from 'ajv-formats'
@@ -16,7 +16,7 @@ function validators(): Plugin {
     load(id) {
       if (id !== '\0virtual:validators') return
       const ajv = addFormats(new Ajv({ strict: false, code: { source: true, esm: true } }))
-      const names = ['Page', 'Scan', 'Analysis', 'Error']
+      const names = ['Compatibility', 'Page', 'Scan', 'Analysis', 'Error']
       for (const name of names)
         ajv.addSchema(
           { components: { schemas: api.components.schemas }, $ref: '#/components/schemas/' + name },

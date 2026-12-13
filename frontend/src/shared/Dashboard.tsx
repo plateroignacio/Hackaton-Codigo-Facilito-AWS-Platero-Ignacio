@@ -1,10 +1,12 @@
-﻿import { useEffect, useState, useRef, type CSSProperties } from 'react'
+import { Pages } from './pagination'
+import { History } from './History'
+import { useEffect, useState, useRef, type CSSProperties } from 'react'
 import logo from '../../../design-system/assets/logo.svg'
 import { paths, services, labels } from './catalog'
 import { Problem, levels, findings, type Analysis, type Source, type Scan } from './source'
 import './dashboard.css'
 
-const views = ['Overview', 'Findings', 'Controls']
+const views = ['Overview', 'Findings', 'Controls', 'History']
 const caption = (s: string) => s[0] + s.slice(1).toLowerCase().replace('_', ' ')
 const number = (id: string) => Number(id.slice(-1)) - 1
 const date = (s: Scan) =>
@@ -113,6 +115,29 @@ export function Dashboard({ source }: { source?: Source }) {
     [severity, filter] = useState(''),
     [rule, restrict] = useState('')
   const [detail, open] = useState<Row>()
+  const pages = useRef(new Pages())
+  const [moreBusy, setMoreBusy] = useState(false)
+  const [moreError, setMoreError] = useState('')
+  const [historyDetail, setHistoryDetail] = useState<{ id: string; row: Row }>()
+  async function more() {
+    const cursor = pages.current.cursor
+    if (!source || !cursor || pending.current) return
+    const controller = new AbortController()
+    pending.current = controller
+    setMoreBusy(true)
+    setMoreError('')
+    try {
+      const page = await source.page(cursor, controller.signal)
+      if (!controller.signal.aborted) setItems(pages.current.append(page))
+    } catch (e) {
+      if (!controller.signal.aborted) setMoreError(message(e))
+    } finally {
+      if (!controller.signal.aborted) {
+        pending.current = null
+        setMoreBusy(false)
+      }
+    }
+  }
   function reset() {
     search('')
     filter('')
@@ -132,6 +157,8 @@ export function Dashboard({ source }: { source?: Source }) {
     const controller = new AbortController()
     pending.current = controller
     const { signal } = controller
+    setMoreBusy(false)
+    setMoreError('')
     setBusy(true)
     setError('')
     setScan(undefined)
@@ -142,28 +169,29 @@ export function Dashboard({ source }: { source?: Source }) {
     try {
       let selection = id
       if (action === 'list') {
-        const history = new Map<string, Scan>(),
-          seen = new Set<string>()
-        let cursor: string | null = null
-        do {
-          const page = await source.page(cursor, signal)
-          if (signal.aborted) return
-          for (const entry of page.items) history.set(entry.scanId, entry)
-          cursor = page.nextCursor
-          if (cursor !== null) {
-            if (seen.has(cursor)) throw new Problem(422)
-            seen.add(cursor)
-          }
-        } while (cursor !== null)
-        setItems([...history.values()])
-        if (!history.size) return
-        selection = history.keys().next().value!
+        pages.current = new Pages()
+        const page = await source.page(null, signal)
+        if (signal.aborted) return
+        const snapshots = pages.current.append(page)
+        setItems(snapshots)
+        if (!snapshots.length) return
+        selection = snapshots[0].scanId
       }
       const result =
         action === 'create' ? await source.create!(signal) : await source.read(selection, signal)
       if (signal.aborted) return
       if (action === 'create') {
-        setItems((old) => [result, ...old.filter((x) => x.scanId !== result.scanId)])
+        pages.current = new Pages()
+        setItems(pages.current.append({ items: [result], nextCursor: null }))
+        // A confirmed POST remains successful even if the history refresh fails.
+        try {
+          const fresh = await source.page(null, signal)
+          if (signal.aborted) return
+          setItems(pages.current.append(fresh))
+        } catch (e) {
+          if (signal.aborted) return
+          setMoreError(message(e))
+        }
         setView(0)
       }
       setScan(result)
@@ -256,7 +284,7 @@ export function Dashboard({ source }: { source?: Source }) {
         <div className="head">
           <div>
             <h1>Security {views[view]}</h1>
-            {scan && (
+            {view !== 3 && scan && (
               <div className="meta">
                 <span>
                   <Icon name="region" />
@@ -270,38 +298,40 @@ export function Dashboard({ source }: { source?: Source }) {
               </div>
             )}
           </div>
-          <div className="flex flex-wrap gap-3 actions">
-            {!!items.length && (
-              <label className="choose">
-                <Icon name="layers" />
-                <select
+          {view !== 3 && (
+            <div className="flex flex-wrap gap-3 actions">
+              {!!items.length && (
+                <label className="choose">
+                  <Icon name="layers" />
+                  <select
+                    disabled={busy || !!error}
+                    aria-label={source?.samples ? 'Synthetic scenario' : 'Select audit'}
+                    value={scan?.scanId ?? ''}
+                    onChange={(e) => load('read', e.target.value)}
+                  >
+                    {!scan && <option value="">Select audit</option>}
+                    {items.map((s, i) => (
+                      <option key={s.scanId} value={s.scanId}>
+                        {source?.names?.[s.scanId] ?? '#' + (i + 1) + ' · ' + date(s)}
+                      </option>
+                    ))}
+                  </select>
+                  <Icon name="down" />
+                </label>
+              )}
+              {source?.create && (
+                <button
+                  className="create"
                   disabled={busy || !!error}
-                  aria-label={source?.samples ? 'Synthetic scenario' : 'Select audit'}
-                  value={scan?.scanId ?? ''}
-                  onChange={(e) => load('read', e.target.value)}
+                  onClick={() => {
+                    if (window.confirm('Start a new audit?')) void load('create')
+                  }}
                 >
-                  {!scan && <option value="">Select audit</option>}
-                  {items.map((s, i) => (
-                    <option key={s.scanId} value={s.scanId}>
-                      {source?.names?.[s.scanId] ?? '#' + (i + 1) + ' · ' + date(s)}
-                    </option>
-                  ))}
-                </select>
-                <Icon name="down" />
-              </label>
-            )}
-            {source?.create && (
-              <button
-                className="create"
-                disabled={busy || !!error}
-                onClick={() => {
-                  if (window.confirm('Start a new audit?')) void load('create')
-                }}
-              >
-                New audit
-              </button>
-            )}
-          </div>
+                  New audit
+                </button>
+              )}
+            </div>
+          )}
         </div>
         {!source ? (
           <p role="status">Access required. Sign in to view private audits.</p>
@@ -319,6 +349,32 @@ export function Dashboard({ source }: { source?: Source }) {
               </button>
             )}
           </section>
+        ) : view === 3 ? (
+          <>
+            <History
+              items={
+                source.historyIds ? items.filter((x) => source.historyIds!.includes(x.scanId)) : items
+              }
+              source={source}
+              more={pages.current.cursor !== null}
+              loading={moreBusy}
+              error={moreError}
+              onMore={more}
+              onReset={() => load('list')}
+              onOpen={(audit, id) => {
+                if (id === undefined) {
+                  setScan(audit)
+                  navigate(0)
+                  return
+                }
+                const row = findings(audit).find((x) => x.findingId === id)
+                if (row) setHistoryDetail({ id: audit.scanId, row })
+              }}
+            />
+            {historyDetail && (
+              <Detail {...historyDetail} source={source} close={() => setHistoryDetail(undefined)} />
+            )}
+          </>
         ) : !scan ? (
           <p role="status">No audits yet.</p>
         ) : (
@@ -403,7 +459,7 @@ export function Dashboard({ source }: { source?: Source }) {
                     <div className="evidence">
                       <div>
                         <strong>Control evidence</strong>
-                        <p>{c.evidenceSummary}</p>
+                        <p>{c.evidenceSummary ?? 'Evidence unavailable'}</p>
                         <code>{reasons.has(c.reasonCode) ? c.reasonCode : 'Reason unavailable'}</code>
                       </div>
                       {!!c.findings.length &&
@@ -667,7 +723,7 @@ function Detail({
           <Icon name="search" />
           Technical evidence
         </h3>
-        <p>{sample?.evidence ?? row.control.evidenceSummary}</p>
+        <p>{sample?.evidence ?? row.control.evidenceSummary ?? 'Evidence unavailable'}</p>
         <h3>
           <Icon name="Controls" />
           Recommendation

@@ -22,7 +22,9 @@ CREATE = "POST /v1/scans"
 LIST = "GET /v1/scans"
 DETAIL = LIST + "/{id}"
 ANALYSIS = CREATE + "/{id}/analysis"
-SCOPES = {CREATE: "scans:write", LIST: "scans:read", DETAIL: "scans:read", ANALYSIS: "analysis:write"}
+COMPATIBILITY = DETAIL + "/compatibility"
+SCOPES = {CREATE: "scans:write", LIST: "scans:read", DETAIL: "scans:read",
+          ANALYSIS: "analysis:write", COMPATIBILITY: "scans:read"}
 PRIVATE = "PRIVATE-MARKER"
 
 
@@ -65,7 +67,8 @@ def env(aws):
             validator("Error").validate(value)
             assert value["requestId"] == log["requestId"] == reply["headers"]["X-Request-Id"]
         else:
-            validator({LIST: "Page", ANALYSIS: "Analysis"}.get(request["routeKey"], "Scan")).validate(value)
+            schemas = {LIST: "Page", ANALYSIS: "Analysis", COMPATIBILITY: "Compatibility"}
+            validator(schemas.get(request["routeKey"], "Scan")).validate(value)
         return value
 
     state.call = call
@@ -156,6 +159,9 @@ def test_quota(env):
     quota = LocalQuota(clock=lambda: env.elapsed)
     assert all(quota("x", CREATE) for _ in range(5))
     assert not quota("x", CREATE)
+    assert all(quota("x", COMPATIBILITY) for _ in range(30))
+    assert not quota("x", COMPATIBILITY)
+    assert quota("other", COMPATIBILITY)
     assert quota("other", CREATE)
     env.elapsed = 60
     assert quota("x", CREATE)
@@ -206,7 +212,7 @@ def test_ran_out(env):
 
 def test_uncertain_write(env):
     calls = []
-    def write(owner, scan):
+    def write(owner, scan, *, continuity=None):
         calls.append(scan["scanId"])
         raise TimeoutError(PRIVATE)
     env.service.repo.create = write
@@ -240,8 +246,70 @@ def test_lambda_motor_and_dynamo(env, aws, monkeypatch):
 
 
 def test_late_confirmation(env):
-    def late(owner, scan):
+    def late(owner, scan, *, continuity=None):
         env.elapsed = 26
     env.service.repo.create = late
     env.service.engine = lambda *a, **k: Result(controls(), frozenset())
     assert env.call(event(), 503)["code"] == "WRITE_UNCONFIRMED"
+
+
+@pytest.mark.parametrize("query", [
+    "", "baselineId=", "baselineId=%20", "baselineId=current", "baselineId=x&baselineId=y",
+    "baselineId=x&owner=other", "target=x", "cursor=x",
+])
+def test_invalid_pair_request(env, query):
+    env.call(event(COMPATIBILITY, scan_id="current", query=query), 400)
+    assert env.opened == 0
+
+
+def test_pair_authorization_and_errors(env):
+    req = event(COMPATIBILITY, scan_id="current", query="baselineId=previous")
+    claims = req["requestContext"]["authorizer"]["jwt"]["claims"]
+    claims["scope"] = "nuvarkis/scans:write"
+    env.call(req, 403)
+    claims["scope"] = "nuvarkis/scans:read"
+    env.api.quota = lambda *_: False
+    env.call(req, 429)
+    assert env.opened == 0
+    env.api.quota = lambda *_: True
+    assert env.call(req, 404)["code"] == "NOT_FOUND"
+    env.remaining = 0
+    assert env.call(req, 503)["code"] == "DEADLINE"
+
+
+def test_compare_immutable_pairs(env):
+    from uuid import uuid4
+
+    service = env.service
+    service.engine = lambda *args, **kwargs: Result(controls(), frozenset())
+
+    def create():
+        env.elapsed += 1
+        return env.call(event(), 201)["scanId"]
+
+    def compare(first, last, status, owner=PRIVATE):
+        req = event(COMPATIBILITY, owner, last, query="baselineId=" + first)
+        if status == 404:
+            assert env.call(req, 404)["code"] == "NOT_FOUND"
+        else:
+            result = env.call(req, 200)
+            assert result == dict(baselineId=first, currentId=last, status=status)
+
+    legacy = create()
+    binding = service.target_binding = str(uuid4())
+    first, second = create(), create()
+    compare(legacy, first, "UNVERIFIED")
+    compare(first, second, "COMPATIBLE")
+    compare(second, first, "INCOMPATIBLE")
+    compare(first, second, 404, "other")
+    compare(first, "not-found", 404)
+    compare("not-found", second, 404)
+    service.target_binding = str(uuid4())
+    compare(second, create(), "INCOMPATIBLE")
+    service.target_binding = binding
+    service.reference_key = b"rotated-test" * 3
+    compare(second, create(), "INCOMPATIBLE")
+    compare(first, second, "COMPATIBLE")
+    assert all(x not in str(env.logs) for x in (first, second, binding, "continuity", "baselineId"))
+    assert binding not in str(service.repo.rows)
+    assert first in str(env.call(event(LIST), 200))

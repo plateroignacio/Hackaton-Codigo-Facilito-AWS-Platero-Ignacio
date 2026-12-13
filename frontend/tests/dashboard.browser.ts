@@ -1,75 +1,15 @@
 ﻿import { existsSync } from 'node:fs'
-import { test, expect, type Page, type Route } from '@playwright/test'
-import AxeBuilder from '@axe-core/playwright'
+import { test, expect } from '@playwright/test'
+import { grants, session, launch, check, checkAccessibility } from './browser-helpers'
 import { examples } from '../src/demo/examples'
 const sample = examples.sample
-const grants = ['scans:read', 'scans:write', 'analysis:write']
-async function session(page: Page, scopes = grants, ttl = 60000) {
-  await page.evaluate(
-    ({ scopes, ttl }) =>
-      (window as any).setAuditSession({ token: 'synthetic', scopes, expiresAt: Date.now() + ttl }),
-    { scopes, ttl },
-  )
-}
-async function launch(page: Page, mode: string, api?: (route: Route) => Promise<void>) {
-  const origin = 'https://' + mode + '.invalid'
-  const faults: string[] = []
-  page.on('pageerror', (e) => faults.push(e.message))
-  page.on('console', (msg) => {
-    if (msg.type() === 'error' && !msg.text().startsWith('Failed to load resource'))
-      faults.push(msg.text())
-  })
-  page.on('requestfailed', (r) => {
-    if (r.failure()?.errorText !== 'net::ERR_ABORTED') faults.push('network failure')
-  })
-  await page.route('**/*', async (route) => {
-    const u = new URL(route.request().url())
-    if (u.origin === origin) {
-      if (u.pathname === '/' || /^\/assets\/index-[\w-]+\.(js|css)$/.test(u.pathname))
-        return route.fulfill({
-          path: 'dist/' + mode + (u.pathname === '/' ? '/index.html' : u.pathname),
-        })
-      if (u.pathname.startsWith('/v1/') && api) return api(route)
-    }
-    faults.push('unexpected network request')
-    await route.abort()
-  })
-  if (mode === 'demo')
-    await page.addInitScript(() => {
-      localStorage.setItem('mode', 'private')
-      sessionStorage.setItem('session', 'synthetic')
-      for (const key of ['sessionStorage', 'localStorage', 'indexedDB', 'setAuditSession'])
-        Object.defineProperty(window, key, {
-          get() {
-            console.error('session access')
-            throw Error('blocked')
-          },
-        })
-      Object.defineProperty(document, 'cookie', {
-        get() {
-          console.error('cookie access')
-        },
-      })
-    })
-  await page.goto(origin + '/?mode=private#private')
-  return faults
-}
-async function check(page: Page) {
-  const overflow = await page.evaluate(() =>
-    [...document.querySelectorAll('main,header,dialog[open],section,table,td,.actions,.tools')]
-      .filter((e) => e.scrollWidth > e.clientWidth + 2)
-      .map((e) => e.tagName + '.' + e.className),
-  )
-  expect(overflow).toEqual([])
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
-}
 const mockups = '../openspec/changes/implement-security-dashboard/mockups/'
 const path = existsSync(mockups + 'README.md') ? mockups + 'verify/' : 'dist/verify/'
 for (const [size, width, height] of [
   ['desktop', 1440, 900],
   ['mobile', 390, 844],
 ] as const)
-  for (const mode of ['demo', 'private'])
+  for (const mode of ['demo', 'private'] as const)
     test(mode + ' ' + size, async ({ page }) => {
       await page.setViewportSize({ width, height })
       const calls: string[] = []
@@ -89,11 +29,7 @@ for (const [size, width, height] of [
           })
         }
         return r.fulfill({
-          json: url.pathname.endsWith('/scans')
-            ? url.search
-              ? { items: [examples.partial], nextCursor: null }
-              : { items: [sample], nextCursor: 'a+/=' }
-            : sample,
+          json: url.pathname.endsWith('/scans') ? { items: [sample], nextCursor: 'a+/=' } : sample,
         })
       })
       if (mode === 'private') {
@@ -107,12 +43,7 @@ for (const [size, width, height] of [
           await expect(
             page.locator(name === 'finding-details' ? 'dialog .demo' : 'header .demo'),
           ).toHaveText('DEMO · Synthetic data')
-        const violations = (
-          await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
-        ).violations
-        expect
-          .soft(violations.map((v) => [v.id, v.nodes[0].target, v.nodes[0].failureSummary]))
-          .toEqual([])
+        await checkAccessibility(page)
         await page.screenshot({
           path: path + (mode === 'demo' ? '' : 'private-') + name + '-' + size + '.png',
           fullPage: name !== 'finding-details',
@@ -180,13 +111,7 @@ for (const [size, width, height] of [
         await expect(page.locator('.value')).toHaveText('No score')
         await expect(page.locator('.score dd').first()).toHaveText('0%')
         await check(page)
-      } else
-        expect(calls).toEqual([
-          '/v1/scans',
-          '/v1/scans?cursor=a%2B%2F%3D',
-          '/v1/scans/demo-a',
-          '/v1/scans/demo-a/analysis',
-        ])
+      } else expect(calls).toEqual(['/v1/scans', '/v1/scans/demo-a', '/v1/scans/demo-a/analysis'])
       expect(faults).toEqual([])
     })
 

@@ -1,0 +1,225 @@
+.history {
+  padding-bottom: 32px;
+}
+.history-panels,
+.history-dates,
+.history-counts {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.history label {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.history select {
+  background: var(--canvas);
+  color: var(--text);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-md);
+  padding: 0 10px;
+  min-width: 0;
+  width: 100%;
+}
+.history-plot {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 14px 0 8px;
+  stroke: var(--electric);
+  stroke-width: 3;
+}
+.history-plot text {
+  font-size: 12px;
+  fill: var(--secondary);
+  stroke: none;
+}
+.history-grid {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+.history-plot circle,
+.pending-point path {
+  fill: var(--canvas);
+}
+.history-plot .history-value {
+  font-weight: 700;
+  fill: var(--text);
+}
+.pending-point path {
+  stroke: var(--medium);
+}
+.history-warning,
+.history td:nth-child(7) {
+  color: var(--medium);
+}
+.history-dates {
+  grid-template-columns: 1fr 1fr;
+  margin: 14px 0;
+}
+.history-delta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  color: var(--secondary);
+  margin: 12px 0;
+}
+.history-delta strong {
+  font-size: 40px;
+  letter-spacing: -0.04em;
+}
+.history-delta .positive {
+  color: var(--pass);
+}
+.history-delta .negative {
+  color: var(--fail);
+}
+.history-delta span {
+  margin-left: auto;
+  color: var(--text);
+}
+.history-counts {
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  gap: 6px;
+  background: var(--canvas);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  color: var(--secondary);
+}
+.history-counts b {
+  display: block;
+  color: var(--text);
+  font-size: 24px;
+}
+.history summary {
+  display: flex;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--accent);
+}
+.history summary:after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  transform: rotate(45deg);
+  border-bottom: 2px solid;
+  border-right: 2px solid;
+  margin-left: 4px;
+}
+.history details[open] summary:after {
+  transform: rotate(225deg);
+}
+.history ul {
+  padding: 0;
+  list-style: none;
+  margin: 0;
+}
+.history li {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+.history li small {
+  display: block;
+}
+.history-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+}
+.history-list {
+  margin-top: 20px;
+}
+.history tr {
+  cursor: default;
+}
+.history td {
+  height: 55px;
+  padding: 5px 14px;
+}
+.history td button {
+  display: block;
+}
+.history td small {
+  display: block;
+}
+.history-message {
+  color: var(--medium);
+  padding: 16px;
+  background: var(--raised);
+  margin: 12px 0 20px;
+  border-radius: var(--radius-md);
+}
+.history td:nth-child(5) {
+  color: var(--critical);
+}
+.history td:nth-child(6) {
+  color: var(--high);
+}
+.history td:nth-child(8) {
+  color: var(--low);
+}
+@media (max-width: 980px) {
+  .history-panels {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 900px) {
+  .history tr {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: start;
+  }
+  .history tbody td {
+    display: grid;
+    height: auto;
+    grid-column: auto;
+    gap: 3px;
+    font-size: 13px;
+    padding: 4px;
+  }
+  .history td:first-child {
+    grid-column: 1/-1;
+  }
+  .history td:nth-child(2) {
+    grid-column: span 2;
+  }
+  .history tbody td:before {
+    content: attr(data-label);
+    font-size: 12px;
+    color: var(--secondary);
+  }
+  .history td button {
+    display: flex;
+    flex-wrap: wrap;
+    min-height: 44px;
+  }
+}
+@media (max-width: 560px) {
+  .history-dates {
+    gap: 8px;
+  }
+  .history select {
+    padding: 0 4px;
+  }
+  .history-counts {
+    font-size: 13px;
+    padding: 10px;
+  }
+  .history-list tbody td {
+    padding: 0;
+  }
+  .history-list tr {
+    gap: 10px 4px;
+  }
+  .history-plot text {
+    font-size: 15px;
+  }
+  .history-list .heading {
+    display: block;
+  }
+}

@@ -1,6 +1,6 @@
 # NUVARKIS
 
-Base local de un CSPM para la hackathon AWS desde Cero. C-01 contiene contratos y pruebas sintéticas. C-02 incorpora el [motor de seis controles](docs/audit-engine.md). C-03 integra la [API privada](docs/private-api.md) con eventos de autorización y servicios simulados. No hay despliegue ni auditorías reales verificadas.
+Base local de un CSPM para la hackathon AWS desde Cero. C-01 contiene contratos y pruebas sintéticas. C-02 incorpora el [motor de seis controles](docs/audit-engine.md). C-03 integra la [API privada](docs/private-api.md) con eventos de autorización y servicios simulados. C-04 incorpora [el dashboard](frontend/README.md) y C-05 añade el historial paginado con comparación conservadora. No hay despliegue ni auditorías reales verificadas.
 
 El MVP previsto cubre seis controles en una cuenta y una región principal, puntuación con cobertura, historial, recomendaciones manuales, explicación opcional con Bedrock y demo aislada. Se excluyen remediación automática, barrido multirregión, múltiples cuentas y ejecución programada.
 
@@ -9,7 +9,7 @@ El MVP previsto cubre seis controles en una cuenta y una región principal, punt
 - frontend/src contiene entradas independientes para demo y cliente privado. No decide permisos ni calcula veredictos.
 - backend/src/nuvarkis separa domain (puro), application (casos de uso), adapters (servicios externos) y handlers (transporte).
 - contracts contiene OpenAPI, esquemas y ejemplos ficticios compartidos. Ante discrepancias manda OpenSpec.
-- infrastructure/terraform reserva el entorno de C-05. Nunca guardar estado ni planes en Git.
+- infrastructure/terraform reserva el entorno de C-07. Nunca guardar estado ni planes en Git.
 - docs registra [límites y entrega](docs/controls.md). .github/workflows solo valida.
 - openspec contiene las especificaciones y cambios. Ver [diseño y diagrama](openspec/changes/archive/2026-12-12-establish-project-foundation/design.md).
 
@@ -28,6 +28,8 @@ npm ci
 npm run typecheck
 npm run build
 npm test
+npx playwright install chromium
+npm run e2e
 cd ../backend
 uv lock --check
 uv sync --frozen
@@ -38,7 +40,7 @@ openspec validate --specs --strict
 
 El último comando requiere OpenSpec 2.2. La compilación produce dos bibliotecas sin pantallas. No publicar estos artefactos.
 
-Para comprobar vulnerabilidades conocidas, ejecutar `npm audit` desde frontend y `uv audit` desde backend con acceso a los registros. La auditoría de uv es experimental. La prueba de aislamiento comprueba las entradas y dependencias de los paquetes C-01. C-04 debe verificar las peticiones de red en el navegador cuando exista una demo.
+Para comprobar vulnerabilidades conocidas, ejecutar `npm audit` desde frontend y `uv audit` desde backend con acceso a los registros. La auditoría de uv es experimental. La prueba de aislamiento comprueba los módulos y artefactos de producción. Playwright verifica las solicitudes de red de ambas entradas con respuestas sintéticas.
 
 ## Convenciones
 
