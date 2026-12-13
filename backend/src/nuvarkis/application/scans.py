@@ -36,10 +36,11 @@ def assemble(result: Result, scan_id, created):
 
 class Scans:
     def __init__(self, repo: Audits, session, reference_key, *, engine=audit,
-                 clock=time.monotonic, wall=time.time, new_id=uuid7, target_binding=None):
+                 clock=time.monotonic, wall=time.time, new_id=uuid7, target_binding=None, assistant=None):
         self.repo, self.session, self.reference_key = repo, session, reference_key
         self.engine, self.clock, self.wall, self.new_id = engine, clock, wall, new_id
         self.target_binding = target_binding
+        self.assistant = assistant
 
     def create(self, owner, deadline):
         context = Context(owner, "us-east-2", self.reference_key)
@@ -74,11 +75,18 @@ class Scans:
             raise Problem(404, "NOT_FOUND")
         return checked("Scan", scan)
 
-    def explain(self, owner, scan_id, finding_id):
+    def explain(self, owner, scan_id, finding_id, *, deadline=None):
         scan = self.detail(owner, scan_id)
         for control in scan["controls"]:
             for finding in control["findings"]:
                 if finding["findingId"] == finding_id:
+                    if deadline is not None and self.assistant is not None:
+                        rule = control["ruleId"]
+                        if rule != finding["remediationId"]:
+                            raise Problem(404, "NOT_FOUND")
+                        answer = self.assistant(rule, finding["severity"], deadline)
+                        if answer:
+                            return dict(source="BEDROCK", explanation=answer)
                     entry = RECOMMENDATIONS[finding["remediationId"]]
                     return dict(source="LOCAL", explanation=f"{entry.action} {entry.verify}")
         raise Problem(404, "NOT_FOUND")

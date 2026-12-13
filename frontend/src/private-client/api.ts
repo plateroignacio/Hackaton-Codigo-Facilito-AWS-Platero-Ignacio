@@ -79,7 +79,12 @@ export function client(
       return pair
     },
     page: (cursor, s) =>
-      request('scans:read', cursor === null ? '' : '?' + new URLSearchParams({ cursor }), isPage, s),
+      request(
+        'scans:read',
+        cursor === null ? '' : '?' + new URLSearchParams({ cursor }),
+        isPage,
+        s,
+      ),
     async read(id, s) {
       const scan = await request('scans:read', route(id), isScan, s)
       if (scan.scanId !== id) throw new Problem(422)
@@ -96,9 +101,23 @@ export function client(
           }
         }
       : undefined,
+    assist: allowed('analysis:write')
+      ? async (id, findingId, s) => {
+          const result = await request('analysis:write', route(id) + '/assistant', isAnalysis, s, {
+            findingId,
+          })
+          if (!result.explanation.trim() || result.explanation.length > 4096) throw new Problem(422)
+          return result
+        }
+      : undefined,
     explain: allowed('analysis:write')
-      ? (id, findingId, s) =>
-          request('analysis:write', route(id) + '/analysis', isAnalysis, s, { findingId })
+      ? async (id, findingId, s) => {
+          const result = await request('analysis:write', route(id) + '/analysis', isAnalysis, s, {
+            findingId,
+          })
+          if (result.source !== 'LOCAL') throw new Problem(422)
+          return result
+        }
       : undefined,
   }
 }

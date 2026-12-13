@@ -16,14 +16,14 @@ test('C03 routes, cursor, scopes, double submission', async () => {
     .mockResolvedValueOnce(Response.json({ items: [], nextCursor: null }))
     .mockResolvedValueOnce(Response.json(scan))
     .mockResolvedValueOnce(Response.json(scan, { status: 201 }))
-    .mockResolvedValueOnce(Response.json({ source: 'BEDROCK', explanation: 'text' }))
+    .mockResolvedValueOnce(Response.json({ source: 'LOCAL', explanation: 'text' }))
   const api = client(origin, session, vi.fn(), send)
   await api.page((await api.page(null, s)).nextCursor, s)
   await api.read(scan.scanId, s)
   const post = api.create!(s)
   await expect(api.create!(s)).rejects.toMatchObject({ status: 409 })
   await post
-  expect((await api.explain!(scan.scanId, 'x', s)).source).toBe('BEDROCK')
+  expect((await api.explain!(scan.scanId, 'x', s)).source).toBe('LOCAL')
   expect(
     send.mock.calls.map(([url, o]) => [String(url).slice(origin.length), o?.method, o?.body]),
   ).toEqual([
@@ -71,4 +71,28 @@ test('compatibility binds both ids and requires read permission', async () => {
     client(origin, { ...session, scopes: [] }, vi.fn(), send).compatibility('a', 'b', s),
   ).rejects.toMatchObject({ status: 403 })
   expect(send).toHaveBeenCalledTimes(2)
+})
+test('assisted explanation is a separate explicit request with a closed body', async () => {
+  const send = vi
+    .fn<typeof fetch>()
+    .mockResolvedValueOnce(Response.json({ source: 'BEDROCK', explanation: 'Example' }))
+  const api = client(origin, session, vi.fn(), send)
+  expect(send).not.toHaveBeenCalled()
+  await expect(api.assist!('abc', 'local-id', s)).resolves.toMatchObject({ source: 'BEDROCK' })
+  expect(send.mock.calls[0][0]).toBe(origin + '/v1/scans/abc/assistant')
+  expect(send.mock.calls[0][1]?.body).toBe('{"findingId":"local-id"}')
+  expect(
+    client(origin, { ...session, scopes: ['scans:read'] }, vi.fn(), send).assist,
+  ).toBeUndefined()
+})
+test.each([
+  { source: 'OTHER', explanation: 'text' },
+  { source: 'BEDROCK', explanation: 'x'.repeat(4097) },
+  { source: 'LOCAL', explanation: ' ', extra: 'invalid' },
+])('reject untrusted assistant response %#', async (json) => {
+  const send = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(json))
+  await expect(
+    client(origin, session, vi.fn(), send).assist!('abc', 'id', s),
+  ).rejects.toMatchObject({ status: 422 })
+  expect(send).toHaveBeenCalledTimes(1)
 })

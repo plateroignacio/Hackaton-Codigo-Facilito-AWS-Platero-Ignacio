@@ -22,7 +22,7 @@ for (const [size, width, height] of [
           expect(req.postDataJSON()).toEqual({ findingId: 'demo-f0' })
           return r.fulfill({
             json: {
-              source: 'BEDROCK',
+              source: 'LOCAL',
               explanation:
                 'Review the policy with its owner. Limit access to the actions and resources this role needs.',
             },
@@ -69,7 +69,7 @@ for (const [size, width, height] of [
       await first.focus()
       await page.keyboard.press('Enter')
       await expect(page.locator('.close')).toBeFocused()
-      await expect(page.locator('dialog')).toContainText(mode === 'demo' ? 'Simulated' : 'BEDROCK')
+      await expect(page.locator('dialog')).toContainText(mode === 'demo' ? 'Simulated' : 'LOCAL')
       await expect(page.locator('dialog img')).toHaveCount(0)
       await capture('finding-details')
       await page.keyboard.press('Escape')
@@ -290,6 +290,8 @@ test('200% reflow, keyboard and reduced motion', async ({ page }) => {
   await page.keyboard.press('Enter')
   await expect(page.locator('.close')).toBeFocused()
   await page.keyboard.press('Tab')
+  await expect(page.locator('dialog summary').first()).toBeFocused()
+  await page.keyboard.press('Shift+Tab')
   await expect(page.locator('.close')).toBeFocused()
   await check(page)
 })

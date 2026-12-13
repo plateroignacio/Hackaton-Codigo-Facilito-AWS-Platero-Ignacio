@@ -47,6 +47,7 @@ export interface Source {
   page: (cursor: string | null, signal: AbortSignal) => Promise<Page>
   read: (id: string, signal: AbortSignal) => Promise<Scan>
   create?: (signal: AbortSignal) => Promise<Scan>
+  assist?: Source['explain']
   explain?: (id: string, finding: string, signal: AbortSignal) => Promise<Analysis>
 }
 export class Problem extends Error {

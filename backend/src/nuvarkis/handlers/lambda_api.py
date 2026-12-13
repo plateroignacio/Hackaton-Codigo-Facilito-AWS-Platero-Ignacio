@@ -9,6 +9,7 @@ from botocore.config import Config
 from nuvarkis.adapters.storage import DynamoAudits
 from nuvarkis.application.repositories import Cursor
 from nuvarkis.application.scans import Scans
+from nuvarkis.adapters.bedrock import configured
 from .authorization import Cognito
 from .http import Api
 
@@ -26,6 +27,7 @@ def services():
                     ignore_configured_endpoint_urls=True)
     db = session.client("dynamodb", config=config)
     return Scans(DynamoAudits(cursor, db, os.environ["NUVARKIS_TABLE"]), session, key,
+                 assistant=configured(session, os.environ),
                  target_binding=os.getenv("NUVARKIS_TARGET_BINDING"))
 
 

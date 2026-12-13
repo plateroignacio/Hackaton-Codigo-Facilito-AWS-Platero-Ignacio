@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'">
+<title>Security guidance · NUVARKIS</title><link rel="icon" href="../../../../design-system/assets/logo.svg">
+<link rel="stylesheet" href="../../../../design-system/tokens.css"><link rel="stylesheet" href="../../archive/2026-12-12-implement-security-dashboard/mockups/preview.css">
+<link rel="stylesheet" href="assistant.css"><script defer src="../../../../design-system/brand.js"></script><script defer src="assistant.js"></script></head>
+<body><header><div class="bar"><div class="logo"><img alt="" src="../../../../design-system/assets/logo.svg"><b data-brand-name></b></div><nav><a>Overview</a><a aria-current="page">Findings</a><a>Controls</a><a>History</a></nav></div></header>
+<main><div class="head"><h1>Security Findings</h1></div><section><h2>Priority findings</h2><button class="item">Unencrypted EBS volume</button><button class="item">SSH exposed to the internet</button></section></main>
+<dialog aria-labelledby="title"><div class="dialogbar"><span class="demo" id="badge">DEMO · Synthetic data</span><button aria-label="Close finding" class="close">×</button></div><div class="inside"><div class="kicker">Finding details</div><h2 id="title">Unencrypted EBS volume</h2><div class="tags"><strong>Medium priority</strong> · NUV-005 · EBS</div>
+<dl><div><dt>Resource</dt><dd><code>621f4a97</code></dd></div></dl>
+<h3>Technical evidence</h3><p>The volume reports Encrypted = false. Snapshot encryption was not assessed.</p>
+<h3>Security guidance</h3><small id="origin">Source: LOCAL · Simulated</small>
+<p id="risk">An unencrypted volume lacks the protection provided by EBS encryption at rest. Actual exposure depends on access controls.</p>
+<button id="ask">Explain with Bedrock</button>
+<h3>Recommended review</h3><p>In EC2 → Volumes, confirm the encryption state. Plan a migration to an encrypted replacement with the application owner.</p>
+<p class="caution">Check key access, recovery and downtime before any replacement. Nothing is executed here.</p>
+<details><summary>CLI · Read-only example</summary><pre>aws ec2 describe-volumes --volume-ids &lt;VOLUME_ID&gt; --region &lt;REGION&gt;</pre></details>
+<details><summary>Terraform · Reviewed example</summary><pre># New aws_ebs_volume only
+encrypted = true
+kms_key_id = var.approved_key_arn</pre></details>
+<div class="verify"><b>Verify manually</b><p>Confirm encryption and application access on the replacement before retiring any original volume.</p></div>
+<small>Guidance only. This check cannot determine your recovery requirements.</small></div></dialog></body></html>

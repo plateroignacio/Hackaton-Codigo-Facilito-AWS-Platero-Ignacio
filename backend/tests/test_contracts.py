@@ -18,7 +18,7 @@ def validator(name):
 
 def test_api():
     validate(API)
-    assert sum(map(len, API["paths"].values())) == 5
+    assert sum(map(len, API["paths"].values())) == 6
     for path in API["paths"].values():
         for operation in path.values():
             assert operation["security"][0]["Cognito"]

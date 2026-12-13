@@ -1,0 +1,8 @@
+dialog{width:min(560px,100%)}.inside{padding:22px 26px}.dialogbar{z-index:1}.tags strong,.caution{color:var(--medium)}.kicker,summary{color:var(--accent)}
+#ask{background:var(--electric);color:var(--on-electric);border-radius:var(--radius-md);padding:0 14px;font-weight:600;margin-top:12px}
+#origin{display:block;margin:8px 0;color:var(--secondary)}
+dialog h3{margin:18px 0 6px}
+dialog .caution{color:var(--medium);margin:12px 0;padding:12px;background:var(--raised);border-radius:var(--radius-md)}
+summary{min-height:44px}summary:before{content:"＋"}details[open] summary:before{content:"−"}
+pre{font:14px/1.5 var(--mono);background:var(--canvas);padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:560px){.inside{padding:18px}dialog h2{font-size:24px}summary{display:flex;padding:6px 0}}

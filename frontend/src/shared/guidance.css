@@ -1,0 +1,65 @@
+﻿dialog:has(.guidance) {
+  width: min(560px, 100%);
+  scroll-padding: 88px 0 20px;
+}
+dialog .inside {
+  padding: 22px 26px;
+}
+dialog h3 {
+  margin: 18px 0 6px;
+}
+.guidance small {
+  display: block;
+  margin: 8px 0;
+  color: var(--secondary);
+}
+.guidance .create {
+  margin-top: 12px;
+}
+.guidance .create[aria-disabled='true'] {
+  cursor: default;
+  background: var(--secondary);
+}
+.guidance .explanation {
+  margin-top: 8px;
+}
+.guidance .caution {
+  color: var(--medium);
+  margin: 12px 0;
+  padding: 12px;
+  background: var(--raised);
+  border-radius: var(--radius-md);
+}
+.guidance summary {
+  display: flex;
+  min-height: 44px;
+  gap: 8px;
+  color: var(--accent);
+}
+.guidance summary:before {
+  content: '＋';
+}
+.guidance details[open] summary:before {
+  content: '−';
+}
+.guidance pre {
+  background: var(--canvas);
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.guidance code {
+  font: 14px/1.5 var(--mono);
+  color: var(--text);
+}
+@media (max-width: 560px) {
+  dialog .inside {
+    padding: 18px;
+  }
+  dialog h2 {
+    font-size: 24px;
+  }
+  .guidance summary {
+    padding: 6px 0;
+  }
+}

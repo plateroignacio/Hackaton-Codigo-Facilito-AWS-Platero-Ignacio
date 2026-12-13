@@ -10,7 +10,12 @@ const sizes = [
   ['desktop', 1440, 900],
   ['mobile', 390, 844],
 ] as const
-const baseline = { ...examples.sample, scanId: 'start', createdAt: '2026-12-06T14:32:00Z', score: 72.35 }
+const baseline = {
+  ...examples.sample,
+  scanId: 'start',
+  createdAt: '2026-12-06T14:32:00Z',
+  score: 72.35,
+}
 const partial = { ...examples.partial, scanId: 'gap', createdAt: '2026-12-09T14:32:00Z' }
 const current = { ...examples.clean, scanId: 'end', createdAt: '2026-12-12T14:32:00Z', score: 80 }
 const failed = { ...examples.failed, scanId: 'failed', createdAt: '2026-12-13T14:32:00Z' }
@@ -107,14 +112,19 @@ for (const [size, width, height] of sizes) {
         const filter = page.getByLabel('Filter changes')
         await filter.selectOption('RESOLVED')
         const changes = page.getByRole('list', { name: 'Finding changes' })
-        const item = changes.getByRole('listitem').filter({ hasText: 'Unrestricted IAM permissions' })
+        const item = changes
+          .getByRole('listitem')
+          .filter({ hasText: 'Unrestricted IAM permissions' })
         const button = item.getByRole('button', { name: /Baseline evidence/i })
         await button.focus()
         await page.keyboard.press('Enter')
         const dialog = page.getByRole('dialog')
         await expect(dialog).toContainText('Unrestricted IAM permissions')
-        if (demo) await expect(dialog).toContainText('DEMO · Synthetic data')
-        else await expect(dialog).toContainText(baseline.controls[3].evidenceSummary)
+        if (demo) {
+          await expect(dialog).toContainText('DEMO · Synthetic data')
+          await expect(dialog).toContainText('IAM → Policies')
+          await expect(dialog).toContainText('Source: LOCAL')
+        } else await expect(dialog).toContainText(baseline.controls[3].evidenceSummary)
         await check(page)
         await page.keyboard.press('Escape')
         await expect(button).toBeFocused()
@@ -139,35 +149,40 @@ for (const [size, width, height] of sizes) {
       },
     )
   }
-  test('private history ' + size + ' handles missing data and discontinuities', async ({ page }) => {
-    await page.setViewportSize({ width, height })
-    let api = privateApi([])
-    const faults = await launch(page, 'private', (r) => api.handle(r))
-    for (const [name, items, status, message] of [
-      ['empty', [], 'COMPATIBLE', /No audits yet/i],
-      ['single', [current], 'COMPATIBLE', /second audit/i],
-      ['unverified', [current, baseline], 'UNVERIFIED', /continuity cannot be verified/i],
-      ['incompatible', [current, baseline], 'INCOMPATIBLE', /scopes differ|incompatible/i],
-      ['failed', [failed, baseline], 'COMPATIBLE', /Score change unavailable/i],
-    ] as const) {
-      api = privateApi([...items], status)
-      await session(page, ['scans:read'])
-      await history(page)
-      await expect(page.locator('main')).toContainText(message)
-      await expect(page.locator('main')).not.toContainText('+7.65')
-      if (name === 'failed') {
-        await expect(page.locator('tbody tr').first()).toContainText('No score')
-        await expect(page.locator('main')).toContainText(/unverified/i)
+  test(
+    'private history ' + size + ' handles missing data and discontinuities',
+    async ({ page }) => {
+      await page.setViewportSize({ width, height })
+      let api = privateApi([])
+      const faults = await launch(page, 'private', (r) => api.handle(r))
+      for (const [name, items, status, message] of [
+        ['empty', [], 'COMPATIBLE', /No audits yet/i],
+        ['single', [current], 'COMPATIBLE', /second audit/i],
+        ['unverified', [current, baseline], 'UNVERIFIED', /continuity cannot be verified/i],
+        ['incompatible', [current, baseline], 'INCOMPATIBLE', /scopes differ|incompatible/i],
+        ['failed', [failed, baseline], 'COMPATIBLE', /Score change unavailable/i],
+      ] as const) {
+        api = privateApi([...items], status)
+        await session(page, ['scans:read'])
+        await history(page)
+        await expect(page.locator('main')).toContainText(message)
+        await expect(page.locator('main')).not.toContainText('+7.65')
+        if (name === 'failed') {
+          await expect(page.locator('tbody tr').first()).toContainText('No score')
+          await expect(page.locator('main')).toContainText(/unverified/i)
+        }
+        await capture(page, 'private-' + name + '-' + size)
       }
-      await capture(page, 'private-' + name + '-' + size)
-    }
-    expect(faults).toEqual([])
-  })
+      expect(faults).toEqual([])
+    },
+  )
 }
 
 for (const [size, width, height] of sizes)
   test(
-    'on-demand pagination ' + size + ' preserves the first page after failure and deduplicates overlaps',
+    'on-demand pagination ' +
+      size +
+      ' preserves the first page after failure and deduplicates overlaps',
     async ({ page }) => {
       await page.setViewportSize({ width, height })
       let release!: () => void

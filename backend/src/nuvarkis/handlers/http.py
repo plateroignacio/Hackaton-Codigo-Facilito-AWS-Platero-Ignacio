@@ -117,6 +117,8 @@ class Api:
                 result = service.compare(owner, query["baselineId"], scan_id)
             elif route == "GET /v1/scans/{id}":
                 result = service.detail(owner, scan_id)
+            elif route == "POST /v1/scans/{id}/assistant":
+                result = service.explain(owner, scan_id, body["findingId"], deadline=deadline)
             elif route == "POST /v1/scans/{id}/analysis":
                 result = service.explain(owner, scan_id, body["findingId"])
             else:

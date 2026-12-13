@@ -1,3 +1,4 @@
+import { Guidance } from './Guidance'
 import { Pages } from './pagination'
 import { History } from './History'
 import { useEffect, useState, useRef, type CSSProperties } from 'react'
@@ -203,7 +204,8 @@ export function Dashboard({ source }: { source?: Source }) {
         message(e) +
           (uncertain ? ' Creation unconfirmed. Check history before starting another audit.' : ''),
       )
-      if (action === 'read' && e instanceof Problem && [408, 0, 503].includes(e.status)) setRetry(id)
+      if (action === 'read' && e instanceof Problem && [408, 0, 503].includes(e.status))
+        setRetry(id)
     } finally {
       if (!signal.aborted) {
         pending.current = null
@@ -353,7 +355,9 @@ export function Dashboard({ source }: { source?: Source }) {
           <>
             <History
               items={
-                source.historyIds ? items.filter((x) => source.historyIds!.includes(x.scanId)) : items
+                source.historyIds
+                  ? items.filter((x) => source.historyIds!.includes(x.scanId))
+                  : items
               }
               source={source}
               more={pages.current.cursor !== null}
@@ -372,7 +376,11 @@ export function Dashboard({ source }: { source?: Source }) {
               }}
             />
             {historyDetail && (
-              <Detail {...historyDetail} source={source} close={() => setHistoryDetail(undefined)} />
+              <Detail
+                {...historyDetail}
+                source={source}
+                close={() => setHistoryDetail(undefined)}
+              />
             )}
           </>
         ) : !scan ? (
@@ -441,7 +449,9 @@ export function Dashboard({ source }: { source?: Source }) {
                   <h2>
                     Audit controls <span className="num">{controls.length}</span>
                   </h2>
-                  <span className="quiet">Total evaluated unavailable · Inventories may overlap</span>
+                  <span className="quiet">
+                    Total evaluated unavailable · Inventories may overlap
+                  </span>
                 </div>
                 {controls.map((c) => (
                   <details key={c.ruleId} open={(rule || 'NUV-004') === c.ruleId}>
@@ -460,7 +470,9 @@ export function Dashboard({ source }: { source?: Source }) {
                       <div>
                         <strong>Control evidence</strong>
                         <p>{c.evidenceSummary ?? 'Evidence unavailable'}</p>
-                        <code>{reasons.has(c.reasonCode) ? c.reasonCode : 'Reason unavailable'}</code>
+                        <code>
+                          {reasons.has(c.reasonCode) ? c.reasonCode : 'Reason unavailable'}
+                        </code>
                       </div>
                       {!!c.findings.length &&
                         link(1, 'View findings (' + c.findings.length + ')', c.ruleId)}
@@ -573,7 +585,15 @@ export function Dashboard({ source }: { source?: Source }) {
   )
 }
 
-function Summary({ scan, rows, choose }: { scan: Scan; rows: Row[]; choose: (level: string) => void }) {
+function Summary({
+  scan,
+  rows,
+  choose,
+}: {
+  scan: Scan
+  rows: Row[]
+  choose: (level: string) => void
+}) {
   const counts = levels.map((l) => rows.filter((f) => f.severity === l).length)
   const value = scan.score ?? 'No score'
   return (
@@ -624,7 +644,10 @@ function Summary({ scan, rows, choose }: { scan: Scan; rows: Row[]; choose: (lev
           {counts.map(
             (n, i) =>
               n > 0 && (
-                <i key={i} style={{ flex: n, background: 'var(--' + levels[i].toLowerCase() + ')' }} />
+                <i
+                  key={i}
+                  style={{ flex: n, background: 'var(--' + levels[i].toLowerCase() + ')' }}
+                />
               ),
           )}
         </div>
@@ -662,6 +685,10 @@ function Detail({
   const dialog = useRef<HTMLDialogElement>(null)
   const [analysis, setAnalysis] = useState<Analysis>(),
     [issue, setIssue] = useState('')
+  function dismiss() {
+    dialog.current?.close()
+    close()
+  }
   const sample = source.samples?.[row.findingId]
   useEffect(() => {
     const controller = new AbortController(),
@@ -681,15 +708,26 @@ function Detail({
   return (
     <dialog
       onKeyDown={(e) => {
-        if (e.key === 'Tab') e.preventDefault()
+        if (e.key !== 'Tab') return
+        const controls = e.currentTarget.querySelectorAll<HTMLElement>('button, summary')
+        const first = controls[0]
+        const last = controls[controls.length - 1]
+        if (e.target === (e.shiftKey ? first : last)) {
+          e.preventDefault()
+          const target = e.shiftKey ? last : first
+          target.focus()
+        }
       }}
       ref={dialog}
       aria-labelledby="detailTitle"
-      onClose={close}
+      onCancel={(event) => {
+        event.preventDefault()
+        dismiss()
+      }}
     >
       <div className="dialogbar">
         <Badge source={source} />
-        <button className="close" aria-label="Close finding" onClick={() => dialog.current?.close()}>
+        <button className="close" aria-label="Close finding" onClick={dismiss}>
           <Icon name="close" />
         </button>
       </div>
@@ -726,23 +764,17 @@ function Detail({
         <p>{sample?.evidence ?? row.control.evidenceSummary ?? 'Evidence unavailable'}</p>
         <h3>
           <Icon name="Controls" />
-          Recommendation
+          Security guidance
         </h3>
         {analysis ? (
-          <>
-            <p>{analysis.explanation}</p>
-            <div className="verify">
-              <b>Verify manually</b>
-              <p>
-                {sample?.verify ??
-                  'Review the referenced resource against the control evidence and confirm the result in a subsequent audit.'}
-              </p>
-            </div>
-            <small>
-              Source: {analysis.source}
-              {sample ? ' · Simulated' : ''}
-            </small>
-          </>
+          <Guidance
+            key={row.findingId}
+            source={source}
+            scanId={id}
+            findingId={row.findingId}
+            ruleId={row.control.ruleId}
+            initial={analysis}
+          />
         ) : (
           <p role="status">{issue || 'Loading recommendation…'}</p>
         )}

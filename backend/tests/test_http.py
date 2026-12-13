@@ -21,10 +21,11 @@ from test_scoring import controls
 CREATE = "POST /v1/scans"
 LIST = "GET /v1/scans"
 DETAIL = LIST + "/{id}"
+ASSIST = CREATE + "/{id}/assistant"
 ANALYSIS = CREATE + "/{id}/analysis"
 COMPATIBILITY = DETAIL + "/compatibility"
 SCOPES = {CREATE: "scans:write", LIST: "scans:read", DETAIL: "scans:read",
-          ANALYSIS: "analysis:write", COMPATIBILITY: "scans:read"}
+          ASSIST: "analysis:write", ANALYSIS: "analysis:write", COMPATIBILITY: "scans:read"}
 PRIVATE = "PRIVATE-MARKER"
 
 
@@ -67,7 +68,7 @@ def env(aws):
             validator("Error").validate(value)
             assert value["requestId"] == log["requestId"] == reply["headers"]["X-Request-Id"]
         else:
-            schemas = {LIST: "Page", ANALYSIS: "Analysis", COMPATIBILITY: "Compatibility"}
+            schemas = {LIST: "Page", ASSIST: "Analysis", ANALYSIS: "Analysis", COMPATIBILITY: "Compatibility"}
             validator(schemas.get(request["routeKey"], "Scan")).validate(value)
         return value
 
