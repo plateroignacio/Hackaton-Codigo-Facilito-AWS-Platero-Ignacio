@@ -68,3 +68,10 @@ El dashboard MUST conservar jerarquía visual oscura con azul eléctrico, navega
 #### Scenario: Accesibilidad
 - **WHEN** se navega solo con teclado y movimiento reducido
 - **THEN** hay foco visible, nombres accesibles, alternativas textuales para gráficos, avisos de estado y ausencia de animaciones no esenciales. Contraste mínimo 4,5 a 1 para texto normal y 3 a 1 para texto grande y controles.
+
+### Requirement: Reflujo de la leyenda de severidad
+El resumen MUST permitir que la leyenda se distribuya en más de una fila cuando la suma de anchos supere el espacio disponible.
+
+#### Scenario: Zoom con fuentes anchas
+- **WHEN** el usuario aplica 200 % de zoom en una ventana de 1440 × 900
+- **THEN** la leyenda conserva las cuatro etiquetas completas y sus recuentos sin desbordar la sección ni el contenido principal.

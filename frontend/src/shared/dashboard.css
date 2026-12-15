@@ -320,6 +320,7 @@ dd {
   background: var(--raised);
 }
 .legend {
+  flex-wrap: wrap;
   margin-top: 20px;
   justify-content: space-between;
   gap: 6px;
