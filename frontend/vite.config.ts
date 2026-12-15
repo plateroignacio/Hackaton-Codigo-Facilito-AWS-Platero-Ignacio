@@ -1,3 +1,4 @@
+import { resolve } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import tailwindcss from '@tailwindcss/vite'
 import Ajv from 'ajv/dist/2020'
@@ -40,6 +41,19 @@ export default defineConfig(({ mode }) => {
     plugins: [tailwindcss(), validators()],
     envDir: false,
     publicDir: false,
-    build: { outDir: '../../dist/' + mode, emptyOutDir: true, modulePreload: false },
+    build: {
+      rollupOptions:
+        mode === 'private'
+          ? {
+              input: {
+                index: resolve('src/private-client/index.html'),
+                callback: resolve('src/private-client/callback.html'),
+              },
+            }
+          : {},
+      outDir: '../../dist/' + mode,
+      emptyOutDir: true,
+      modulePreload: false,
+    },
   }
 })

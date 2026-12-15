@@ -14,6 +14,7 @@ def forbidden(name: str) -> bool:
     return any(fnmatchcase(path.name, pattern) for pattern in (
         ".env", ".env.*", "*.env", "credentials", "credentials.*", "*.pem", "*.key",
         "*.p12", "*.pfx", "*.secret", "*.tfstate*", "*.tfvars*", "*.tfplan*",
+        "*.plan", "*.tfbackend", "*.zip", "*.jwk", "*.p8", "*.tfvars.json", "*.tfplan.*",
         "tfplan*", "plan.json", "plan.out", "*.log", "id_rsa", "id_ed25519",
     ))
 

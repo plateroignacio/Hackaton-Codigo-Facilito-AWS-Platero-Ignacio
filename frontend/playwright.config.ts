@@ -1,5 +1,6 @@
 ﻿import { defineConfig } from '@playwright/test'
 export default defineConfig({
+  globalSetup: './tests/host.ts',
   testDir: './tests',
   testMatch: '**/*.browser.ts',
   outputDir: 'dist/browser-results',

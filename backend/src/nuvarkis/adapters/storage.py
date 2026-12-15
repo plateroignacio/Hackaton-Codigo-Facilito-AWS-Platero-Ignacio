@@ -1,5 +1,6 @@
 """One immutable Scan per item. No cross-partition operations."""
 import json
+import time
 from threading import Lock
 
 from botocore.exceptions import ClientError
@@ -42,6 +43,9 @@ class Pages:
     def __init__(self, cursor):
         self.cursor = cursor
 
+    def visible(self, item):
+        return True
+
     def get_record(self, owner, scan_id):
         item = self._read(owner, scan_id)
         if item is None:
@@ -65,6 +69,9 @@ class Pages:
                 raise ValueError("Out of order page")
             next_token = (self.cursor.issue(owner, scan["scanId"])
                           if more or index + 1 < len(rows) else None)
+            if not self.visible(row):
+                after, token = scan["scanId"], next_token
+                continue
             candidate = dict(items=items + [scan], nextCursor=next_token)
             if len(encode(candidate).encode()) > MAX_PAGE:
                 if not items:
@@ -72,7 +79,7 @@ class Pages:
                 break
             items.append(scan)
             after, token = scan["scanId"], next_token
-        if more and not items:
+        if more and not rows:
             raise Problem(503, "INVALID_PAGE")
         return dict(items=items, nextCursor=token)
 
@@ -104,12 +111,17 @@ class MemoryAudits(Pages):
 
 
 class DynamoAudits(Pages):
-    def __init__(self, cursor, client, table):
+    def __init__(self, cursor, client, table, *, retention_days=None, clock=time.time):
+        self.retention_days, self.clock = retention_days, clock
         super().__init__(cursor)
         self.client, self.table = client, table
 
     def create(self, owner, scan, *, continuity=None):
         item = pack(owner, scan, continuity)
+        if self.retention_days:
+            item["expiresAt"] = {"N": str(int(self.clock()) + 86400 * self.retention_days)}
+            if sum(len(k) + len(next(iter(v.values())).encode()) for k, v in item.items()) + 100 > MAX_ITEM:
+                raise Problem(503, "ITEM_LIMIT")
         try:
             self.client.put_item(TableName=self.table, Item=item,
                                  ConditionExpression="attribute_not_exists(PK)")
@@ -121,7 +133,11 @@ class DynamoAudits(Pages):
     def _read(self, owner, scan_id):
         result = self.client.get_item(TableName=self.table, Key=keys(owner, scan_id),
                                       ConsistentRead=True)
-        return result.get("Item")
+        item = result.get("Item")
+        return item if item and self.visible(item) else None
+
+    def visible(self, item):
+        return "expiresAt" not in item or int(item["expiresAt"]["N"]) > self.clock()
 
     def _query(self, owner, after):
         params = dict(TableName=self.table, KeyConditionExpression="PK = :owner",

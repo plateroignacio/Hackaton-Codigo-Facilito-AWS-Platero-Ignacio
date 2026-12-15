@@ -32,7 +32,10 @@ export async function launch(
     if (u.origin === origin) {
       if (u.pathname === '/' || /^\/assets\/index-[\w-]+\.(js|css)$/.test(u.pathname))
         return route.fulfill({
-          path: 'dist/' + mode + (u.pathname === '/' ? '/index.html' : u.pathname),
+          path:
+            'dist/' +
+            (mode === 'private' ? 'host' : mode) +
+            (u.pathname === '/' ? '/index.html' : u.pathname),
         })
       if (u.pathname.startsWith('/v1/') && api) return api(route)
     }
@@ -73,5 +76,7 @@ export async function checkAccessibility(page: Page) {
   const violations = (
     await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
   ).violations
-  expect.soft(violations.map((v) => [v.id, v.nodes[0].target, v.nodes[0].failureSummary])).toEqual([])
+  expect
+    .soft(violations.map((v) => [v.id, v.nodes[0].target, v.nodes[0].failureSummary]))
+    .toEqual([])
 }

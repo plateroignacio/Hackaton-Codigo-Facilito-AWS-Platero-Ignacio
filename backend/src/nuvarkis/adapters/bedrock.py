@@ -3,7 +3,7 @@ from botocore.config import Config
 from nuvarkis.application.assistant import Assistant
 
 # Candidate IDs only. Availability and permissions require separate validation.
-MODELS = {"amazon.nova-micro-v1:0", "amazon.nova-lite-v1:0"}
+MODELS = {"amazon.nova-lite-v1:0"}
 
 
 def configured(session, env, **kwargs):

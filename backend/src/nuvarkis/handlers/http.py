@@ -1,4 +1,5 @@
 """Gateway HTTP API v2 adapter. Route, scope and response schemas come from OpenAPI."""
+from contextlib import nullcontext
 import base64
 import json
 import math
@@ -78,12 +79,14 @@ def parse(event, operation):
 
 class Api:
     def __init__(self, identity, service_factory, quota, *, wall=time.time,
-                 clock=time.monotonic, emit=print):
+                 clock=time.monotonic, emit=print, routes=None, reserve=None):
+        self.routes = ROUTES if routes is None else routes
+        self.reserve = reserve
         self.identity, self.service_factory, self.quota = identity, service_factory, quota
         self.wall, self.clock, self.emit = wall, clock, emit
 
     def dispatch(self, route, event, runtime, started):
-        if not route:
+        if route not in self.routes:
             raise Problem(404, "NOT_FOUND")
         method, _ = route.split()
         request = event.get("requestContext") or {}
@@ -105,7 +108,13 @@ class Api:
         deadline = min(started + 25 - age, self.clock() + remaining - 1)
         if deadline - self.clock() < 4:
             raise Problem(503, "DEADLINE")
+        with self.reserve(owner, route) if self.reserve else nullcontext():
+            return self.execute(route, owner, scan_id, query, body, deadline)
+
+    def execute(self, route, owner, scan_id, query, body, deadline):
         service = self.service_factory()
+        if deadline - self.clock() < 1:
+            raise Problem(503, "DEADLINE")
         if route == "POST /v1/scans":
             result = service.create(owner, deadline)
             status = 201
@@ -123,7 +132,7 @@ class Api:
                 result = service.explain(owner, scan_id, body["findingId"])
             else:
                 raise Problem(404, "NOT_FOUND")
-        checked(schema_name(op["responses"][str(status)]), result)
+        checked(schema_name(ROUTES[route]["responses"][str(status)]), result)
         if self.clock() >= deadline:
             raise Problem(503, "DEADLINE")
         return status, encode(result)

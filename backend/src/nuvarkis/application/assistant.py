@@ -39,9 +39,11 @@ class Assistant:
         category, *pairs = OPTIONS[rule]
         choices = [dict(risk=f"{rule}-r{i}", impact=f"{rule}-i{i}") for i in range(len(pairs))]
         prompt = json.dumps(dict(
-            instruction="Return only one JSON object containing the matching risk and impact codes of one option.",
+            instruction=("Select the best description by index. Copy only the JSON object at the "
+                         "same index in allowedResponses. Output exactly two keys: risk and impact. "
+                         "No descriptions, extra keys, markdown or commentary."),
             rule=rule, severity=severity, category=category,
-            options=[dict(**codes, phrases=pair) for codes, pair in zip(choices, pairs)]))
+            descriptions=pairs, allowedResponses=choices))
         if len(prompt.encode()) > 4096 or deadline - self.clock() < 5 or not _SLOT.acquire(False):
             self.emit('{"assistant":"budget"}')
             return None

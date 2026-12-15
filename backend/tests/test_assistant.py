@@ -9,7 +9,7 @@ from nuvarkis.adapters.bedrock import configured
 from nuvarkis.application.assistant import Assistant, OPTIONS
 from test_http import env, event, inventory, ASSIST, ANALYSIS, DETAIL, LocalQuota, PRIVATE
 
-MODEL = "amazon.nova-micro-v1:0"
+MODEL = "amazon.nova-lite-v1:0"
 ENV = dict(NUVARKIS_BEDROCK_REGION="us-east-2", NUVARKIS_BEDROCK_MODEL=MODEL)
 GOOD = '{"risk":"NUV-006-r0","impact":"NUV-006-i0"}'
 
@@ -61,6 +61,32 @@ def test_invalid(text):
     assert Assistant(lambda _: text, clock=lambda: 0)("NUV-006", "HIGH", 10) is None
 
 
+@pytest.mark.parametrize("index", [0, 1])
+def test_copy_exact_response_without_prompt_metadata(index):
+    def select(prompt):
+        data = json.loads(prompt)
+        assert len(prompt.encode()) <= 4096
+        assert len(data["descriptions"]) == len(data["allowedResponses"]) == 2
+        choice = data["allowedResponses"][index]
+        assert set(choice) == {"risk", "impact"}
+        return json.dumps(choice)
+
+    for rule in OPTIONS:
+        assert Assistant(select, clock=lambda: 0)(rule, "HIGH", 10) == " ".join(OPTIONS[rule][index+1])
+
+
+@pytest.mark.parametrize("reply", [
+    GOOD[:-1] + ',"phrases":["context"]}',
+    "```json\n" + GOOD + "\n```",
+    '{"risk":"NUV-006-r0","impact":"NUV-006-i1"}',
+])
+def test_reject_unexpected_model_shape_without_logging_content(reply):
+    logs = []
+    assistant = Assistant(lambda _: reply, clock=lambda: 0, emit=logs.append)
+    assert assistant("NUV-006", "HIGH", 10) is None
+    assert [json.loads(line) for line in logs] == [{"assistant": "rejected"}]
+
+
 def test_budget():
     def select(prompt):
         assert assistant("NUV-006", "LOW", 10) is None
@@ -75,7 +101,7 @@ def test_budget():
 
 def test_converse():
     session = Mock()
-    for config in [{}, dict(ENV, NUVARKIS_BEDROCK_REGION="other"), dict(ENV, NUVARKIS_BEDROCK_MODEL="arn:bad")]:
+    for config in [{}, dict(ENV, NUVARKIS_BEDROCK_MODEL="amazon.nova-micro-v1:0"), dict(ENV, NUVARKIS_BEDROCK_REGION="other"), dict(ENV, NUVARKIS_BEDROCK_MODEL="arn:bad")]:
         assert configured(session, config) is None
     session.client.assert_not_called()
     client = boto3.client("bedrock-runtime", region_name="us-east-2")

@@ -11,7 +11,7 @@ export function client(
   session: Session,
   expire: () => void,
   transport = fetch,
-  timeout = 15000,
+  timeout?: number,
 ): Source {
   const url = new URL(origin)
   if (url.origin !== origin || url.protocol !== 'https:') throw new Problem(400)
@@ -30,7 +30,7 @@ export function client(
       expire()
       throw new Problem(401)
     }
-    const limit = AbortSignal.timeout(timeout)
+    const limit = AbortSignal.timeout(timeout ?? (scope === 'scans:write' ? 30000 : 15000))
     const combined = AbortSignal.any([signal, limit])
     try {
       const res = await transport(origin + '/v1/scans' + path, {

@@ -64,7 +64,7 @@ class StructureTests(unittest.TestCase):
         self.assertEqual(set(schema["required"]) - sample.keys(), {"schemaVersion"})
 
     def test_file_guard(self):
-        for name, expected in [("main.tfstate", 1), ("test/.env", 1), (".env.example", 0)]:
+        for name, expected in [("main.tfstate", 1), ("private.tfvars.json", 1), ("release.zip", 1), ("local.plan", 1), ("test/.env", 1), (".env.example", 0)]:
             result = subprocess.run([sys.executable, str(ROOT / "scripts/check_files.py"), name],
                                     capture_output=True)
             self.assertEqual(result.returncode, expected)

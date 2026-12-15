@@ -104,7 +104,7 @@ function Service({ i }: { i: number }) {
 }
 type Row = ReturnType<typeof findings>[number]
 type Action = 'list' | 'read' | 'create'
-export function Dashboard({ source }: { source?: Source }) {
+export function Dashboard({ source, onLogout }: { source?: Source; onLogout?: () => void }) {
   const [view, setView] = useState(0),
     [scan, setScan] = useState<Scan>(),
     [items, setItems] = useState<Scan[]>([])
@@ -280,6 +280,7 @@ export function Dashboard({ source }: { source?: Source }) {
             ))}
           </nav>
           <Badge source={source} />
+          {onLogout && <button onClick={onLogout}>Sign out</button>}
         </div>
       </header>
       <main id="main" tabIndex={-1}>

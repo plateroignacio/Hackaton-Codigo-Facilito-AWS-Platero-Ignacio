@@ -36,3 +36,17 @@ private/
 audit-results/
 scans/
 .DS_Store
+
+# Local toolchains and reproducible packages
+/.local/
+/.build/
+*.zip
+*.plan
+*.tfplan.*
+*.tfvars.json
+*.tfbackend
+*.tfstate.*
+*.pfx
+*.jwk
+*.p8
+*.sarif
